@@ -27,10 +27,7 @@ button{font:inherit;color:inherit;cursor:pointer;border-radius:0}
 .s-title{background:linear-gradient(110deg,#FFFFFF 30%,#D2EAFF 70%,#A6D7FF)}
 .s-title h1{margin:110px 0 0;font-size:124px;font-weight:600;line-height:1.02;letter-spacing:-.015em}
 .s-title .sub{margin:36px 0 0;font-size:40px;font-weight:400}
-.s-title .geo{position:absolute;right:100px;top:450px;width:540px;height:540px}
-.s-title .geo *{fill:none;stroke:var(--ink);stroke-width:3}
-.s-title .geo .c{animation:orbit 14s linear infinite;transform-origin:360px 380px}
-@keyframes orbit{to{transform:rotate(360deg)}}
+.s-title .logo-big{position:absolute;right:120px;bottom:200px;width:620px;height:auto}
 .brand{position:absolute;left:120px;bottom:72px;display:flex;align-items:center;gap:22px;font-size:30px;font-weight:600}
 .brand i{font-style:normal;font-weight:300;opacity:.6}
 
@@ -87,7 +84,7 @@ button{font:inherit;color:inherit;cursor:pointer;border-radius:0}
 .nav button{width:42px;height:42px;border:0;background:#fff;color:var(--ink);font-size:18px}
 .nav span{min-width:64px;text-align:center;color:#fff;font-size:14px}
 .bar{position:fixed;left:0;top:0;height:3px;background:var(--violet);z-index:5;transition:width .4s}
-@media (prefers-reduced-motion:reduce){.slide,.slide [data-in]{transition:none}.s-title .geo .c,.try i{animation:none}}
+@media (prefers-reduced-motion:reduce){.slide,.slide [data-in]{transition:none}.try i{animation:none}}
 </style>
 </head>
 <body>
@@ -98,7 +95,7 @@ button{font:inherit;color:inherit;cursor:pointer;border-radius:0}
   <section class="slide s-title" aria-label="Титульный слайд">
     <h1 data-in>Команда<br>«Идентификация хурмы»</h1>
     <p class="sub" data-in style="--d:1">Цифровая афиша ИНТЦ «Сириус»</p>
-    <svg class="geo" viewBox="0 0 620 620" aria-hidden="true"><path d="M130 520L300 120L470 520Z"/><circle class="c" cx="360" cy="380" r="190"/></svg>
+    <img class="logo-big" src="img/logo-sirius.svg" alt="Сириус">
     <div class="brand" data-in style="--d:2">СБЕР <i>×</i> aaa.design</div>
   </section>
 
