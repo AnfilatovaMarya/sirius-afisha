@@ -1,0 +1,241 @@
+:root {
+  --afisha-ink: #423d93;
+  --afisha-line: #ddd8eb;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.af-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 22px;
+  border: 2px solid var(--afisha-ink);
+  background: transparent;
+  color: var(--afisha-ink);
+  font: inherit;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.af-btn--fill {
+  background: var(--afisha-ink);
+  color: #fff;
+}
+
+.af-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid currentColor;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.af-tag--filled {
+  background: currentColor;
+  color: #fff;
+}
+
+.af-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 24px;
+  padding: 0 12px 0 4px;
+  border-radius: 999px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.af-pill__dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+}
+
+.af-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: var(--af-card-fg);
+  text-decoration: none;
+  background: linear-gradient(180deg, var(--af-card-g1), var(--af-card-g2));
+  transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.af-card:hover {
+  transform: scale(1.02);
+}
+
+.af-card--row {
+  flex-direction: row;
+  background: linear-gradient(90deg, var(--af-card-g1), var(--af-card-g2r));
+}
+
+.af-card__media {
+  position: relative;
+  flex: 0 0 auto;
+  aspect-ratio: 4/3;
+  overflow: hidden;
+  padding: 20px 20px 0;
+}
+
+.af-card--row .af-card__media {
+  aspect-ratio: auto;
+  flex-basis: 50%;
+  padding: 20px 0 20px 20px;
+}
+
+.af-card--L .af-card__media {
+  flex-basis: 66%;
+}
+
+.af-card__photo {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.af-card__photo > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.af-card__bar-h {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 36%;
+  height: 12px;
+  background: var(--af-card-bar);
+}
+
+.af-card__bar-v {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 12px;
+  height: 74%;
+  background: var(--af-card-bar);
+}
+
+.af-card__icon {
+  position: absolute;
+  inset: 20px;
+  display: grid;
+  place-items: center;
+}
+
+.af-card__icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.af-card__flag {
+  position: absolute;
+  left: 20px;
+  top: 20px;
+  padding: 6px 10px;
+  background: var(--afisha-ink);
+  color: #fff;
+  font-size: 12px;
+}
+
+.af-card__body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  padding: 20px;
+}
+
+.af-card__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 14px;
+}
+
+.af-card__title {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.15;
+  letter-spacing: 0.005em;
+}
+
+.af-card__title b,
+.af-card__title span {
+  display: block;
+}
+
+.af-card__title b {
+  font-weight: 700;
+}
+
+.af-card__title span {
+  font-weight: 400;
+}
+
+.af-card__meta {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 24px;
+}
+
+.af-card__pairs {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  font-size: 13px;
+}
+
+.af-card__pairs dt {
+  font-weight: 600;
+}
+
+.af-card__pairs dd {
+  margin: 0;
+}
+
+.af-card__date {
+  font-size: 32px;
+  line-height: 1;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.af-card__date span {
+  display: block;
+}
+
+.af-card__foot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 22px;
+  padding-top: 21px;
+  border-top: 1px solid var(--af-card-rule);
+}
+
+.af-card__link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.af-card__actions {
+  margin-left: auto;
+}
