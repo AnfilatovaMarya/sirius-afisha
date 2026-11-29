@@ -67,16 +67,17 @@ button{font:inherit;color:inherit;cursor:pointer;border-radius:0}
 .step[aria-pressed=true]{background:var(--ink);color:#fff}
 .hint{position:absolute;left:120px;top:990px;font-size:18px;opacity:.7}
 
-/* 5. финальное решение */
-.s-final .lead{position:absolute;left:120px;top:230px;width:430px;font-size:30px;line-height:1.35}
-.s-final .lead b{display:block;margin-bottom:18px;font-size:22px;font-weight:600;letter-spacing:.08em}
-.s-final .browser{left:610px;top:200px;width:1040px;height:780px}
-.phone{position:absolute;left:1560px;top:290px;width:310px;height:660px;padding:14px;border-radius:44px;background:#1E1B3F;box-shadow:0 30px 80px rgba(43,39,96,.35)}
-.phone .viewport{position:absolute;inset:14px;border-radius:32px}
-.phone::before{content:"";position:absolute;left:50%;top:22px;z-index:2;width:90px;height:24px;margin-left:-45px;border-radius:14px;background:#1E1B3F}
-.try{position:absolute;left:120px;top:860px;width:430px;display:flex;align-items:flex-start;gap:14px;font-size:22px;line-height:1.35}.try i{flex:none;margin-top:6px}
-.try i{width:14px;height:14px;border-radius:50%;background:var(--green);box-shadow:0 0 0 6px rgba(143,234,32,.25);animation:pulse 1.6s infinite}
-@keyframes pulse{50%{box-shadow:0 0 0 12px rgba(143,234,32,0)}}
+/* 5. живой прототип */
+.s-final{background:linear-gradient(180deg,#FFFFFF 30%,#EEF6FF)}
+.s-final .browser{left:120px;right:120px;top:200px;height:790px;width:auto}
+
+/* 6. адаптив */
+.s-adapt{background:linear-gradient(110deg,#FFFFFF 35%,#E7F3FF)}
+.device{position:absolute;top:190px;background:#fff;overflow:hidden;box-shadow:0 30px 80px rgba(43,39,96,.22),0 0 0 2px var(--ink)}
+.device .viewport{position:absolute;inset:0}
+.device--tab{left:500px;width:540px;height:740px;border-radius:26px}
+.device--phone{left:1120px;width:342px;height:740px;border-radius:40px}
+.cap{position:absolute;top:948px;margin:0;font-size:20px;opacity:.75}
 
 /* навигация */
 .nav{position:fixed;right:22px;bottom:18px;z-index:5;display:flex;align-items:center;gap:8px;opacity:.35;transition:opacity .3s}
@@ -84,7 +85,7 @@ button{font:inherit;color:inherit;cursor:pointer;border-radius:0}
 .nav button{width:42px;height:42px;border:0;background:#fff;color:var(--ink);font-size:18px}
 .nav span{min-width:64px;text-align:center;color:#fff;font-size:14px}
 .bar{position:fixed;left:0;top:0;height:3px;background:var(--violet);z-index:5;transition:width .4s}
-@media (prefers-reduced-motion:reduce){.slide,.slide [data-in]{transition:none}.try i{animation:none}}
+@media (prefers-reduced-motion:reduce){.slide,.slide [data-in]{transition:none}}
 </style>
 </head>
 <body>
@@ -135,16 +136,23 @@ button{font:inherit;color:inherit;cursor:pointer;border-radius:0}
   </section>
 
   <!-- 5 -->
-  <section class="slide s-final" aria-label="Финальное решение">
-    <h2 data-in>Финальное решение</h2>
-    <p class="lead" data-in style="--d:1"><b>ЖИВОЙ ПРОТОТИП</b>Цифровая афиша «Сириус»: слайдер ближайших событий, подбор по&nbsp;фильтрам, календарь недели и&nbsp;карточки событий со&nbsp;статусами регистрации</p>
-    <div class="browser" data-in style="--d:2">
+  <section class="slide s-final" aria-label="Живой прототип">
+    <h2 data-in>Живой прототип цифровой афиши</h2>
+    <div class="browser" data-in style="--d:1">
       <div class="browser__bar"><i></i><i></i><i></i><span>anfilatovamarya.github.io/sirius-afisha</span><a href="index.html" target="_blank">Открыть ↗</a></div>
-      <div class="viewport"><div class="loading">Загружаем афишу…</div><iframe data-src="index.html" data-w="1440" title="Живой сайт: десктоп"></iframe></div>
+      <div class="viewport"><div class="loading">Загружаем афишу…</div><iframe data-src="index.html" data-w="1440" title="Живой сайт: цифровая афиша"></iframe></div>
     </div>
-    <div class="phone" data-in style="--d:3"><div class="viewport"><div class="loading">…</div><iframe data-src="index.html" data-w="390" title="Живой сайт: мобильная версия"></iframe></div></div>
-    <div class="try" data-in style="--d:4"><i></i>Сайт живой — можно листать, фильтровать и открывать события</div>
     <div class="foot"><span>«Макет+» | Сбер Сочи × aaa.design</span><span>5</span></div>
+  </section>
+
+  <!-- 6 -->
+  <section class="slide s-adapt" aria-label="Адаптивная версия">
+    <h2 data-in>Адаптивная вёрстка</h2>
+    <div class="device device--tab" data-in style="--d:1"><div class="viewport"><div class="loading">Загружаем…</div><iframe data-src="index.html" data-w="820" title="Живой сайт: планшет"></iframe></div></div>
+    <div class="device device--phone" data-in style="--d:2"><div class="viewport"><div class="loading">…</div><iframe data-src="index.html" data-w="390" title="Живой сайт: телефон"></iframe></div></div>
+    <p class="cap" data-in style="--d:3;left:500px">Планшет</p>
+    <p class="cap" data-in style="--d:3;left:1120px">Телефон</p>
+    <div class="foot"><span>«Макет+» | Сбер Сочи × aaa.design</span><span>6</span></div>
   </section>
 
 </main>
