@@ -56,10 +56,7 @@ button{cursor:pointer}
 .slider>.slide--L{flex-basis:calc(var(--S) * 3 + var(--gap) * 2)}
 
 /* карточка */
-.card{position:relative;transform:perspective(1100px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .6s cubic-bezier(.2,.7,.2,1);display:flex;flex-direction:column;background:linear-gradient(180deg,var(--g1),var(--g2));color:var(--fg);text-decoration:none;overflow:hidden;--fr:20px;--t:12px}
-.card.tilt{transition:transform .12s linear}
-.card::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.28),transparent 55%);opacity:0;transition:opacity .4s}
-.card.tilt::after{opacity:1}
+.card{position:relative;display:flex;flex-direction:column;background:linear-gradient(180deg,var(--g1),var(--g2));color:var(--fg);text-decoration:none;overflow:hidden;--fr:20px;--t:12px}
 .card--row{flex-direction:row;background:linear-gradient(90deg,var(--g1),var(--g2r,var(--g2)))}
 .card__media{position:relative;overflow:hidden;flex:0 0 auto;aspect-ratio:4/3;padding:var(--fr) var(--fr) 0}
 .card--row .card__media{aspect-ratio:auto;flex-basis:50%;padding:var(--fr) 0 var(--fr) var(--fr)}
@@ -211,9 +208,25 @@ legend{padding:0 0 12px;font-size:14px}
   .slider{scroll-behavior:smooth}
   @keyframes rise{from{opacity:0;transform:translateY(24px)}}
   .slide{animation:rise .8s cubic-bezier(.2,.7,.2,1) backwards;animation-delay:calc(var(--i,0) * 110ms)}
-  .card .ph img{transition:transform .6s cubic-bezier(.2,.7,.2,1)}.card:hover .ph img{transform:scale(1.04)}
 }
 
+
+/* наведение: карточка на месте, оживают плашки, фото и иконка */
+.bar-h{transition:width .6s cubic-bezier(.2,.7,.2,1)}
+.bar-v{transition:height .6s cubic-bezier(.2,.7,.2,1)}
+.card:hover .bar-h{width:72%}
+.card:hover .bar-v{height:100%}
+.card .ph img{transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.card:hover .ph img{transform:scale(1.06)}
+.ico svg{transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.card:hover .ico svg{transform:rotate(-8deg) scale(1.05)}
+.card{background-size:100% 160%;background-position:0 0;transition:background-position .8s cubic-bezier(.2,.7,.2,1)}
+.card--row{background-size:160% 100%}
+.card:hover{background-position:0 100%}
+.card--row:hover{background-position:100% 0}
+.card__title b{text-decoration:underline;text-decoration-color:transparent;text-decoration-thickness:2px;text-underline-offset:5px;transition:text-decoration-color .4s}
+.card:hover .card__title b{text-decoration-color:currentColor}
+@media (prefers-reduced-motion:reduce){.bar-h,.bar-v,.card .ph img,.ico svg,.card{transition:none}}
 /* ---- страница события ---- */
 .ev-hero{display:flex;min-height:500px;margin-top:20px;background:linear-gradient(90deg,#E5E4F6,#8681D5 64%,#8681D5);color:#fff;--bar:#99C8EE;--t:14px;--fr:20px}
 .ev-hero__media{position:relative;flex:0 0 49%;padding:var(--fr) 0 var(--fr) var(--fr)}
@@ -393,16 +406,6 @@ document.querySelectorAll('[data-share]').forEach(b => b.addEventListener('click
 }));
 document.getElementById('up').onclick = () => scrollTo({ top: 0, behavior: 'smooth' });
 
-/* «лист бумаги» */
-const still = matchMedia('(prefers-reduced-motion:reduce)'), fine = matchMedia('(hover:hover) and (pointer:fine)');
-document.addEventListener('pointermove', e => {
-  if (!fine.matches || still.matches) return;
-  const c = e.target.closest && e.target.closest('.card'); if (!c) return;
-  const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
-  c.classList.add('tilt'); c.style.setProperty('--rx', (-y * 9).toFixed(2) + 'deg'); c.style.setProperty('--ry', (x * 11).toFixed(2) + 'deg');
-  c.style.setProperty('--gx', ((x + .5) * 100).toFixed(1) + '%'); c.style.setProperty('--gy', ((y + .5) * 100).toFixed(1) + '%');
-});
-document.addEventListener('pointerout', e => { const c = e.target.closest && e.target.closest('.card'); if (c && !c.contains(e.relatedTarget)) { c.classList.remove('tilt'); c.style.setProperty('--rx', '0deg'); c.style.setProperty('--ry', '0deg'); } });
 }
 </script>
 
