@@ -107,8 +107,8 @@ button{cursor:pointer}
 .pop__btn{display:inline-flex;align-items:center;height:40px;padding:0 18px;font-size:14px;font-weight:600;text-decoration:none;border:1px solid var(--tagc);color:var(--fg)}
 .pop__btn--fill{background:var(--tagc);color:var(--tagt)}
 .pop__media .pill{position:absolute;left:12px;top:12px;z-index:2}
-.pop__more{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--fg);text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--rule)}
-.pop__more:hover{text-decoration-color:currentColor}.pop__more svg{width:18px;height:18px}
+.pop__more{display:inline-flex;align-items:center;font-size:13px;color:var(--fg);text-decoration:none;opacity:.85}
+.pop__more:hover{opacity:1}
 @media (prefers-reduced-motion:reduce){.eye:hover svg,.eye:focus-visible svg,.pop[open]{animation:none}}
 
 .slide{height:clamp(420px,calc(100svh - 330px),570px)}
@@ -181,22 +181,12 @@ legend{padding:0 0 12px;font-size:14px}
 @media (max-width:520px){.foot__top{grid-template-columns:minmax(0,1fr)}}
 
 
-/* наведение: карточка на месте, оживают плашки, фото и иконка */
-.bar-h{transition:width .6s cubic-bezier(.2,.7,.2,1)}
-.bar-v{transition:height .6s cubic-bezier(.2,.7,.2,1)}
-.card:hover .bar-h{width:72%}
-.card:hover .bar-v{height:100%}
+/* наведение: приподнимается только верхний левый угол, нижний правый (иконки) стоит на месте */
+.card{transform-origin:100% 100%;transition:transform .55s cubic-bezier(.2,.7,.2,1)}
+.card:hover{transform:perspective(1200px) rotateX(-4deg) rotateY(4deg)}
 .card .ph img{transition:transform .8s cubic-bezier(.2,.7,.2,1)}
-.card:hover .ph img{transform:scale(1.06)}
-.ico svg{transition:transform .8s cubic-bezier(.2,.7,.2,1)}
-.card:hover .ico svg{transform:rotate(-8deg) scale(1.05)}
-.card{background-size:100% 160%;background-position:0 0;transition:background-position .8s cubic-bezier(.2,.7,.2,1)}
-.card--row{background-size:160% 100%}
-.card:hover{background-position:0 100%}
-.card--row:hover{background-position:100% 0}
-.card__title b{text-decoration:underline;text-decoration-color:transparent;text-decoration-thickness:2px;text-underline-offset:5px;transition:text-decoration-color .4s}
-.card:hover .card__title b{text-decoration-color:currentColor}
-@media (prefers-reduced-motion:reduce){.bar-h,.bar-v,.card .ph img,.ico svg,.card{transition:none}}
+.card:hover .ph img{transform:scale(1.04)}
+@media (prefers-reduced-motion:reduce){.card,.card .ph img{transition:none}.card:hover{transform:none}}
 /* адаптация */
 @media (max-width:1200px){
   .slider{--S:calc((100% - var(--gap)) / 2)}.slider>.slide--L,.slider>.slide--M{flex-basis:100%}
@@ -505,7 +495,7 @@ function openPop(id, from) {
       <h2 class="card__title" id="popTitle" style="margin:0"><b>${esc(e.b)}</b><span>${esc(e.l)}</span></h2>
       ${e.desc ? `<p class="pop__desc">${esc(e.desc)}</p>` : ''}
       <dl class="pop__facts"><div><dt>Место</dt><dd>${esc(FMT[e.fmt])}, ${esc(e.place)}</dd></div><div><dt>Участие</dt><dd>${esc(cond(e))}</dd></div></dl>
-      <div class="pop__foot"><a class="pop__btn pop__btn--fill" href="#">Участвовать →</a><a class="pop__more" href="${href}">${EYE}Подробнее</a></div>
+      <div class="pop__foot"><a class="pop__btn pop__btn--fill" href="#">Участвовать →</a><a class="pop__more" href="${href}">Подробнее →</a></div>
     </div>`;
   lastEye = from || null;
   pop.showModal();
