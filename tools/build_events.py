@@ -184,6 +184,10 @@ CSS = r"""
 .ev-prog2 h3{margin:0;font-size:17px;font-weight:600;line-height:1.3}
 .ev-prog2 .ev-day{grid-column:1/-1;margin:10px 0 -10px;padding-top:12px;border-top:2px solid var(--ink);font-size:14px;font-weight:600}
 .ev-prog2 li:first-child.ev-day{margin-top:0}
+.ev-top__btn{display:inline-flex;align-items:center;justify-content:center;min-width:240px;height:44px;margin-top:26px;padding:0 24px;background:var(--tagc);color:var(--tagt);font-size:15px;font-weight:600;text-decoration:none;transition:opacity .2s}
+.ev-top__btn:hover{opacity:.88}
+.ev-top__btn[aria-disabled=true]{background:none;color:var(--fg);border:2px solid var(--fg);pointer-events:none}
+.ev-card .ev-top__btn{align-self:flex-start;margin-top:22px}
 .btn-main[aria-disabled=true]{background:none;color:var(--ink);border:2px solid var(--ink);pointer-events:none}
 @media (max-width:980px){
   .ev-top,.ev-top--tech{flex-direction:column;background:linear-gradient(180deg,var(--g1),var(--g2))}
@@ -213,6 +217,7 @@ def hero(e):
         <span class="pill"><i></i>{esc(e['status'])}</span>
         <div class="tags">{tags}</div>
         <h1 class="ev-top__title"><span>{nb(esc(e['l']))}</span><b>{nb(esc(e['b']))}</b></h1>
+        {cta(e).replace('btn-main', 'ev-top__btn')}
       </div>
     </section>'''
 
@@ -289,10 +294,12 @@ base = BASE
 base = base.replace('<a class="card__title card__link" href="index.html">', '<a class="card__title card__link" href="${e.href}">')
 base = base.replace('<a class="lnk" href="index.html" aria-label="Открыть в афише">', '<a class="lnk" href="${e.href}" aria-label="Открыть страницу события">')
 base = base.replace('<a class="pop__btn" href="index.html">Подробнее</a>', '<a class="pop__btn" href="${e.href}">Подробнее</a>')
-if '/* ---- внутренняя страница' not in base:
-    base = base.replace('</style>', CSS + '</style>', 1)
+base = re.sub(r'\n/\* ---- внутренняя страница.*?(?=</style>)', '', base, flags=re.S)
+base = base.replace('</style>', CSS + '</style>', 1)
 
 # event.html: только блок «Ещё» (герой не трогаем)
+if 'ev-top__btn' not in base.split('<article>')[1].split('</section>')[0]:
+    base = base.replace('<div class="card__foot"><span class="pill"><i></i>Регистрация до 08.12</span>', '<a class="ev-top__btn" href="#">Участвовать</a>\n        <div class="card__foot"><span class="pill"><i></i>Регистрация до 08.12</span>', 1)
 (ROOT / 'event.html').write_text(with_more(base, INNOV), encoding='utf-8')
 
 for e in EV:
