@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Цифровая афиша Сириус</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: строгий плакатный каталог ИНТЦ «Сириус», по макету Group 12
+   IDEA: афиша как набор плакатов с мягкими градиентами направлений
+   PICTURE: слайдер разноформатных карточек, фото в рамке 20px
+   COLOUR/TYPE: #423D93 + градиенты направлений; Rubik 400/600/700
+   LAYOUT: на всю ширину: шапка, крошки, заголовок, лента; фильтры | календарь и сетка */
+:root{
+  color-scheme:light;
+  --ink:#423D93; --deep:#2B2760; --line:#DDD8EB; --paper:#FFFFFF; --violet:#8782D5;
+  --pad:clamp(16px,3.2vw,46px); --gap:22px;
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 15px/1.4 Rubik,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+a{color:inherit}
+button,input{font:inherit;color:inherit;border-radius:0}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.wrap{padding-inline:var(--pad)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* шапка */
+.top{display:flex;align-items:stretch;min-height:84px;border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;padding-right:clamp(20px,2.6vw,38px)}.logo img{height:24px;display:block}
+.nav{display:flex;align-items:center;gap:28px;padding-right:clamp(24px,4vw,58px);font-size:15px}
+.nav a{text-decoration:none}.nav a[aria-current]{font-weight:500}
+.search{flex:1 1 260px;display:flex;align-items:center;gap:14px;padding-left:26px;border-left:1px solid var(--line)}
+.search input{flex:1;border:0;background:none;font-size:16px;outline:none;height:44px;color:var(--ink)}
+.search input::placeholder{color:var(--ink)}
+.top>.btn{align-self:center;margin-left:24px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 22px;border:2px solid var(--ink);background:none;font-size:15px;font-weight:500;text-decoration:none;white-space:nowrap}
+.btn--fill{background:var(--ink);color:#fff}
+
+.crumbs{display:flex;flex-wrap:wrap;gap:16px;padding-top:21px;font-size:13px}
+.crumbs a{text-decoration:none}
+.hero{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding:20px 0 22px}
+.title{margin:0;font-size:clamp(30px,4.65vw,67px);line-height:1;letter-spacing:-.01em;white-space:nowrap}
+.title b{font-weight:700}.title span{font-weight:400;margin-left:.3em}
+.slider__nav{display:flex;gap:8px}
+.arrow{width:52px;height:52px;border:2px solid var(--ink);background:none;font-size:18px;display:grid;place-items:center}
+.arrow--fill{background:var(--ink);color:#fff}
+
+/* лента */
+.slider{display:flex;gap:var(--gap);overflow-x:auto;overflow-y:hidden;padding-block:10px;margin-block:-10px;scroll-snap-type:x mandatory;scrollbar-width:none;--S:calc((100% - 3 * var(--gap)) / 4)}
+.slider::-webkit-scrollbar{display:none}
+.slider>.slide{flex:0 0 var(--S);scroll-snap-align:start}
+.slider>.slide--M{flex-basis:calc(var(--S) * 2 + var(--gap))}
+.slider>.slide--L{flex-basis:calc(var(--S) * 3 + var(--gap) * 2)}
+
+/* карточка */
+.card{position:relative;transform:perspective(1100px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .6s cubic-bezier(.2,.7,.2,1);display:flex;flex-direction:column;background:linear-gradient(180deg,var(--g1),var(--g2));color:var(--fg);text-decoration:none;overflow:hidden;--fr:20px;--t:12px}
+.card.tilt{transition:transform .12s linear}
+.card::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.28),transparent 55%);opacity:0;transition:opacity .4s}
+.card.tilt::after{opacity:1}
+.card--row{flex-direction:row;background:linear-gradient(90deg,var(--g1),var(--g2r,var(--g2)))}
+.card__media{position:relative;overflow:hidden;flex:0 0 auto;aspect-ratio:4/3;padding:var(--fr) var(--fr) 0}
+.card--row .card__media{aspect-ratio:auto;flex-basis:50%;padding:var(--fr) 0 var(--fr) var(--fr)}
+.card--L .card__media{flex-basis:66%}
+.ph{position:relative;width:100%;height:100%;overflow:hidden}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.bar-h{position:absolute;left:0;bottom:0;width:36%;height:var(--t);background:var(--bar)}
+.bar-v{position:absolute;right:0;top:0;width:var(--t);height:74%;background:var(--bar)}
+.ico{position:absolute;inset:var(--fr);display:grid;place-items:center;color:var(--ink)}
+.ico svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.ico svg *{vector-effect:non-scaling-stroke}
+.flag{position:absolute;left:var(--fr);top:var(--fr);padding:6px 10px;background:var(--ink);color:#fff;font-size:12px}
+.card__body{flex:1 1 auto;display:flex;flex-direction:column;padding:20px}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:14px}
+.tag{display:inline-flex;align-items:center;height:32px;padding:0 12px;font-size:13px;font-weight:600;border:1px solid var(--tagc)}
+.tag--fill{background:var(--tagc);color:var(--tagt)}
+.card__title{font-size:24px;line-height:1.15;letter-spacing:.005em;text-wrap:balance;hyphens:manual}
+.card__title b{display:block;font-weight:700}.card__title span{display:block;font-weight:400}
+.card__meta{margin-top:auto;padding-top:24px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.pairs{margin:0;display:grid;gap:12px;font-size:13px;line-height:1.35}
+.pairs dt{font-weight:600}.pairs dd{margin:0}
+.date{font-size:32px;line-height:1;text-align:right;white-space:nowrap}.date span{display:block}
+.card__foot{display:flex;align-items:center;gap:12px;margin-top:22px;padding-top:21px;border-top:1px solid var(--rule)}
+.pill{display:inline-flex;align-items:center;gap:8px;height:24px;padding:0 12px 0 4px;border-radius:999px;background:var(--pb);color:var(--deep);font-size:12px;white-space:nowrap}
+.pill i{width:16px;height:16px;border-radius:50%;background:var(--pd)}
+.acts{margin-left:auto;display:flex;gap:10px}.acts svg{width:22px;height:22px;display:block}
+
+.slide{height:clamp(420px,calc(100svh - 330px),570px)}
+.slide.card--row .card__media{height:100%}
+.slide:not(.card--row) .card__media{aspect-ratio:auto;flex-basis:auto;height:224px}
+.slide .card__meta{padding-top:12px}
+
+/* нижняя часть */
+.main{display:grid;grid-template-columns:320px minmax(0,1fr);gap:var(--gap);padding-top:clamp(48px,6vw,92px)}
+.filters{align-self:start;position:sticky;top:16px;display:flex;flex-direction:column;gap:20px}
+.filters__head{font-size:40px;line-height:1}.filters__head b{display:block;font-weight:700}
+.toggle{display:none}
+.filters__body{display:flex;flex-direction:column;gap:36px;padding-top:24px}
+fieldset{border:0;margin:0;padding:0}
+legend{padding:0 0 12px;font-size:14px}
+.opt{position:relative;display:flex;align-items:center;gap:16px;min-height:44px;border-top:1px solid var(--line);font-size:15px;cursor:pointer}
+.opt--dir{margin-left:calc(-1 * var(--pad));padding-left:var(--pad);background:linear-gradient(90deg,var(--hl) 0%,transparent 75%)}
+.opt input{position:absolute;opacity:0;width:1px;height:1px}
+.box{width:16px;height:16px;border:1.5px solid var(--ink);display:grid;place-items:center;flex:none}
+.opt input:checked+.box{background:var(--ink)}
+.opt input:checked+.box::after{content:"";width:8px;height:4px;border:solid #fff;border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg)}
+.opt input:focus-visible+.box{outline:2px solid var(--ink);outline-offset:2px}
+.opt__label{flex:1}.cnt{font-size:12px;padding-right:2px}
+.content{display:flex;flex-direction:column;gap:56px;padding-left:0}
+
+.cal__head{display:flex;align-items:center;gap:16px;padding-bottom:20px}
+.calbtn{width:36px;height:36px;border:0;background:var(--violet);color:#fff;display:grid;place-items:center;flex:none}
+.calbtn[aria-pressed=true]{background:var(--ink)}
+.h2{margin:0;flex:1;font-size:40px;line-height:1;font-weight:700}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:2px solid var(--ink)}
+.day{display:flex;flex-direction:column;gap:8px;min-height:112px;padding:14px 14px 16px;border:0;border-bottom:1px solid var(--line);border-left:1px solid var(--line);background:none;text-align:left}
+.day:nth-child(7n+1){border-left:0}
+.day.has{background:linear-gradient(180deg,#FFFFFF,#F8E4CB)}
+.day small{font-size:12px}.day small.we{color:#A04F7B}
+.day strong{font-size:28px;font-weight:400;line-height:1.1}
+.day.out strong{color:var(--line)}
+.dots{display:flex;flex-wrap:wrap;gap:4px;min-height:10px}.dots i{width:10px;height:10px;border:1px solid var(--ink)}
+.dots i.c{opacity:.35}.dots i.o{background:none!important}
+
+.month__h{margin:0 0 30px;font-size:clamp(44px,5vw,72px);line-height:1;font-weight:700}
+.month__h sup{font-size:15px;font-weight:400;vertical-align:top;position:relative;top:14px;margin-left:8px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-flow:dense;gap:var(--gap)}
+.grid>.card{min-height:500px}
+.grid .card--H{grid-column:span 2}.grid .card--L{grid-column:span 3;min-height:480px}
+.more{display:flex;align-items:center;gap:10px;margin:28px auto 0;height:40px;padding:0 18px;border:1px solid var(--ink);background:none;font-size:14px;font-weight:500;color:var(--ink);text-decoration:none;transition:background .25s,color .25s}
+.more b{font-weight:500;opacity:.55}.more i{font-style:normal;transition:transform .25s}
+.more:hover{background:var(--ink);color:#fff}.more:hover i{transform:translateY(2px)}
+.note{display:inline-flex;align-items:center;gap:8px;border:0;background:none;padding:6px 0;font-size:13px;color:var(--ink);text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--line)}
+.note:hover{text-decoration-color:var(--ink)}
+.note--x::before{content:"×";font-size:18px;line-height:1;text-decoration:none;display:inline-block}
+.past__more{margin:20px 0 0 15px}
+.empty{padding:48px 0;border-top:2px solid var(--ink);font-size:18px}
+
+.past__h{margin:0 0 30px;padding-left:15px;font-size:clamp(40px,4.5vw,64px);font-weight:400;line-height:1.1}
+.past{border-top:2px solid var(--ink);margin-left:15px}
+.past a{display:grid;grid-template-columns:174px minmax(0,1fr) 224px 186px 24px;gap:0;align-items:center;min-height:88px;border-bottom:1px solid var(--line);text-decoration:none}
+.past b{font-weight:700}.past .d{font-size:32px}
+
+.foot{margin-top:120px;background:var(--ink);color:#fff;padding-top:56px;padding-bottom:28px}
+.foot a{text-decoration:none;opacity:.85}.foot a:hover{opacity:1;text-decoration:underline;text-underline-offset:4px}
+.foot__top{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr));gap:32px;padding-bottom:48px;border-bottom:1px solid rgba(255,255,255,.25)}
+.foot__brand img{height:30px;display:block}
+.foot__brand p{margin:18px 0 0;max-width:320px;font-size:14px;line-height:1.5;opacity:.85}
+.foot h3{margin:0 0 16px;font-size:13px;font-weight:500;opacity:.6}
+.foot ul{list-style:none;margin:0;padding:0;display:grid;gap:10px;font-size:15px}
+.foot__cta{display:inline-flex;align-items:center;gap:8px;margin-top:22px;height:44px;padding:0 20px;background:#fff;color:var(--ink)!important;opacity:1!important;font-size:15px;font-weight:500}
+.foot__bottom{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 24px;padding-top:22px;font-size:13px;opacity:.75}
+.foot__up{border:0;background:none;color:#fff;font-size:13px;padding:0;cursor:pointer}
+@media (max-width:980px){.foot__top{grid-template-columns:repeat(2,minmax(0,1fr))}.foot__brand{grid-column:1/-1}}
+@media (max-width:520px){.foot__top{grid-template-columns:minmax(0,1fr)}}
+
+/* адаптация */
+@media (max-width:1200px){
+  .slider{--S:calc((100% - var(--gap)) / 2)}.slider>.slide--L,.slider>.slide--M{flex-basis:100%}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}.grid .card--L{grid-column:span 2}
+  .main{grid-template-columns:260px minmax(0,1fr)}
+}
+@media (max-width:980px){
+  .main{grid-template-columns:minmax(0,1fr)}
+  .filters{position:static}
+  .toggle{display:inline-flex;align-self:flex-start}
+  .filters__body{display:none}.filters.open .filters__body{display:flex}
+  .past a{grid-template-columns:100px minmax(0,1fr) 24px}.past a>:nth-child(3),.past a>:nth-child(4){display:none}
+  .nav{display:none}
+}
+@media (max-width:700px){
+  .top{flex-wrap:wrap;padding-block:12px;gap:12px}.search{border-left:0;padding-left:0;flex:1 1 160px}.top>.btn{margin-left:0;padding:0 14px}
+  .title{font-size:6.4vw}
+  .slider__nav{display:none}
+  .slider>.slide,.slider>.slide--M,.slider>.slide--L{flex-basis:100%}
+  .slide{height:auto}.slide.card--row,.grid .card--row{flex-direction:column;background:linear-gradient(180deg,var(--g1),var(--g2))}
+  .slide .card__media,.slide.card--row .card__media,.grid .card--row .card__media{height:auto;flex-basis:auto;aspect-ratio:4/3;padding:var(--fr) var(--fr) 0}
+  .grid{grid-template-columns:minmax(0,1fr)}.grid .card--H,.grid .card--L{grid-column:auto;min-height:0}.grid>.card{min-height:0}
+  .day{min-height:84px;padding:10px 6px}.day strong{font-size:20px}
+  .h2{font-size:24px}.cal__head .arrow{width:44px;height:44px}
+  .past__h,.past{margin-left:0;padding-left:0}.past__more{margin-left:0}
+}
+@media (prefers-reduced-motion:no-preference){
+  .slider{scroll-behavior:smooth}
+  @keyframes rise{from{opacity:0;transform:translateY(24px)}}
+  .slide{animation:rise .8s cubic-bezier(.2,.7,.2,1) backwards;animation-delay:calc(var(--i,0) * 110ms)}
+  .card .ph img{transition:transform .6s cubic-bezier(.2,.7,.2,1)}.card:hover .ph img{transform:scale(1.04)}
+}
+</style>
+</head>
+<body>
+<header class="top wrap">
+  <a class="logo" href="#" aria-label="Сириус — на главную"><img src="img/logo-sirius.svg" alt="Сириус"></a>
+  <nav class="nav" aria-label="Основное меню"><a href="#" aria-current="page">Афиша</a><a href="#">Резидентам</a><a href="#">О центре</a></nav>
+  <label class="search"><span class="sr">Поиск по афише</span>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="Найти событие" autocomplete="off">
+  </label>
+  <a class="btn btn--fill" href="#">Сириус Онлайн →</a>
+</header>
+
+<div class="wrap">
+  <nav class="crumbs" aria-label="Хлебные крошки"><a href="#">Главная</a><span aria-hidden="true">→</span><a href="#">Мероприятия</a><span aria-hidden="true">→</span><span aria-current="page">Цифровая афиша</span></nav>
+  <div class="hero">
+    <h1 class="title"><b>Цифровая афиша</b> <span>«Сириус»</span></h1>
+    <div class="slider__nav">
+      <button class="arrow" id="prev" aria-label="Предыдущие события">←</button>
+      <button class="arrow arrow--fill" id="next" aria-label="Следующие события">→</button>
+    </div>
+  </div>
+</div>
+
+<section class="wrap" aria-label="Лента событий">
+  <div class="slider" id="slider" tabindex="0"></div>
+</section>
+
+<div class="main wrap">
+  <aside class="filters" id="filters" aria-label="Фильтры">
+    <div class="filters__head"><b>Подобрать</b>событие</div>
+    <button class="btn toggle" id="toggle" aria-expanded="false" aria-controls="fbody">Показать фильтры</button>
+    <div class="filters__body" id="fbody"></div>
+  </aside>
+
+  <div class="content">
+    <section aria-label="Календарь">
+      <div class="cal__head">
+        <button class="calbtn" id="monthBtn" aria-pressed="false" aria-label="Показать весь месяц">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
+        </button>
+        <h2 class="h2" id="calTitle"></h2>
+        <button class="arrow" id="calPrev" aria-label="Назад">←</button>
+        <button class="arrow" id="calNext" aria-label="Вперёд">→</button>
+      </div>
+      <div class="cal" id="cal"></div>
+      <p class="sr" id="calCount" aria-live="polite"></p>
+    </section>
+    <div id="months" style="display:flex;flex-direction:column;gap:56px"></div>
+    <section aria-label="Прошедшие мероприятия" style="padding-top:64px">
+      <h2 class="past__h">Прошедшие мероприятия</h2>
+      <div class="past" id="past"></div>
+      <a class="note past__more" href="#">Смотреть архив →</a>
+    </section>
+  </div>
+</div>
+
+<footer class="foot wrap">
+  <div class="foot__top">
+    <div class="foot__brand">
+      <img src="img/logo-sirius-white.svg" alt="Сириус">
+      <p>Инновационный научно-технологический центр «Сириус». Форумы, хакатоны, лекции и встречи для тех, кто создаёт технологии.</p>
+      <a class="foot__cta" href="#">Сириус Онлайн →</a>
+    </div>
+    <div><h3>Афиша</h3><ul><li><a href="#">Все события</a></li><li><a href="#">Календарь</a></li><li><a href="#">Архив мероприятий</a></li></ul></div>
+    <div><h3>ИНТЦ «Сириус»</h3><ul><li><a href="#">О центре</a></li><li><a href="#">Резидентам</a></li><li><a href="#">Новости</a></li></ul></div>
+    <div><h3>Участникам</h3><ul><li><a href="#">Как зарегистрироваться</a></li><li><a href="#">Как добраться</a></li><li><a href="#">Вопросы и ответы</a></li></ul></div>
+  </div>
+  <div class="foot__bottom">
+    <span>© 2026 ИНТЦ «Сириус». Регистрация на события — в «Сириус Онлайн». Время указано московское.</span>
+    <button class="foot__up" id="up" type="button">Наверх ↑</button>
+  </div>
+</footer>
+
+<script>
+{
+/* ---------- данные (учебный набор из ТЗ) ---------- */
+const DIR = { tech:'Технологии', sci:'Наука', biz:'Бизнес', edu:'Образование' };
+const WHO = { all:'Для всех', res:'Резидентам', stud:'Школьникам и студентам', pro:'Профессионалам' };
+const FMT = { off:'Офлайн', on:'Онлайн', hyb:'Гибрид' };
+const PAY = { free:'Бесплатное', paid:'Платное' };
+const EVENTS = [
+  { id:'innov', d:'tech', b:'Сириус Инновации', l:'Технологический форум', type:'Форум', fmt:'off', place:'Технопарк ИНТЦ', who:['all','pro'], pay:'free', start:'2026-12-10', end:'2026-12-11', st:'open', status:'Регистрация до 08.12', img:'img/p5.jpg', pos:'center 35%', grid:false },
+  { id:'meet', d:'biz', b:'Встреча резидентов', l:'Новые проекты', type:'Встреча', fmt:'off', place:'Технопарк ИНТЦ', who:['res'], pay:'free', start:'2026-12-03', st:'open', status:'Регистрация до 02.12', size:'S' },
+  { id:'start', d:'edu', b:'Хакатон «Старт»', l:'Для лицеистов и гимназистов', type:'Хакатон', fmt:'off', place:'Образовательная площадка', who:['stud'], pay:'free', start:'2026-12-05', end:'2026-12-06', st:'select', status:'Отбор завершён', img:'img/p3.jpg', pos:'center 25%', size:'H' },
+  { id:'accel', d:'biz', b:'Акселератор «Сириус»', l:'Интенсив для команд', type:'Интенсив', fmt:'hyb', place:'Университет «Сириус»', who:['res','pro'], pay:'free', start:'2026-12-08', end:'2026-12-09', st:'closed', status:'Регистрация закрыта', size:'H' },
+  { id:'hotel', d:'tech', b:'Технологии будущего', l:'Гостиничная индустрия', type:'Форум', fmt:'hyb', place:'Конференц-площадка', who:['all','pro'], pay:'paid', start:'2026-12-15', st:'open', status:'Регистрация до 13.12', img:'img/p1.jpg', pos:'center 30%', size:'S' },
+  { id:'conf', d:'sci', b:'Конференция ИНТЦ', l:'Обмен практиками', type:'Конференция', fmt:'on', place:'Видеоконференция', who:['all','pro'], pay:'free', start:'2026-12-17', st:'open', status:'Регистрация до 16.12', size:'S' },
+  { id:'ctrl', d:'edu', b:'Ctrl+Vibe', l:'Мобильная разработка', type:'Хакатон', fmt:'off', place:'Учебная площадка', who:['stud'], pay:'free', start:'2026-12-18', end:'2026-12-20', moved:'2026-12-11', st:'moved', status:'Перенесено с 11.12', flag:'Новая дата', img:'img/p6.jpg', pos:'center 20%', size:'S' },
+  { id:'lect', d:'sci', b:'Лекторий', l:'Научно-популярный', type:'Лекторий', fmt:'off', place:'Парк науки и искусства', who:['all'], pay:'free', start:'2026-12-23', st:'soon', status:'Регистрация скоро', img:'img/p4.jpg', pos:'center 40%', size:'S' },
+  { id:'expo', d:'tech', b:'Выставка', l:'Проекты резидентов ИНТЦ', type:'Выставка', fmt:'off', place:'Парк науки и искусства', who:['all','pro'], pay:'free', start:'2026-12-23', st:'open', status:'Регистрация до 22.12', img:'img/p7.jpg', pos:'center 60%', size:'L' },
+  { id:'pharma', d:'sci', b:'Фармфорум «Россия — Китай»', l:'Международный, Шанхай', type:'Международный форум', fmt:'hyb', place:'Шанхай', who:['all','pro'], pay:'paid', start:'2027-01-22', st:'soon', status:'Регистрация скоро', size:'L' }
+];
+/* прошедшие: темы из новостей ИНТЦ, даты демонстрационные — заменить на реальные */
+const PAST = [
+  { d:'20.11', b:'Спорт будущего', l:'Встреча резидентов', place:'Конференц-площадка', status:'Завершено' },
+  { d:'14.11', b:'Хакатон с ИИ-жюри', l:'Проекты участников оценивал ИИ', place:'Учебная площадка', status:'Завершено' },
+  { d:'06.11', b:'Выставка проектов', l:'Открытие экспозиции резидентов ИНТЦ', place:'Парк науки и искусства', status:'Завершено' },
+  { d:'24.10', b:'День федеральной территории', l:'Открытый лекторий и выставка', place:'Парк науки и искусства', status:'Завершено' },
+  { d:'15.10', b:'Хакатон для лицеистов', l:'26 школьников создали ИИ-инструменты', place:'Образовательная площадка', status:'Завершено' }
+];
+const PAST_PER_PAGE = 3;
+/* лента: 3+1, 1+2+1, 2+2, 1+3 */
+const PAGES = [ [['innov','L'],['lect','S']], [['meet','S'],['ctrl','M'],['expo','S']], [['conf','M'],['hotel','M']], [['start','S'],['pharma','L']] ];
+
+/* ---------- оформление по макету ---------- */
+const GR = { tech:['#E5E4F6','#8681D5','#8681D5'], sci:['#F8FCFF','#D2EAFF','#A6D7FF'], biz:['#FCFBFF','#EDE9FF','#EDE9FF'], edu:['#FFF7EE','#F8E4CB','#FFE9D0'] };
+const HL = { tech:'#C2C0E9', sci:'#DFEAF6', biz:'#F4F3F8', edu:'#F8E4CB' };
+const FG = { tech:'#FFFFFF', sci:'#423D93', biz:'#423D93', edu:'#423D93' };
+const BAR = { tech:'#99C8EE', sci:'#423D93', biz:'#423D93', edu:'#423D93' };
+const PILL = { open:['#DAFDB1','#8FEA20'], soon:['#D8FBF9','#20EAE0'], closed:['#FCCCC9','#EA3B20'], select:['#D0CEF3','#2C2968'], moved:['#FFE2C2','#F59B23'] };
+const DOT = { tech:'#8681D5', sci:'#A6D7FF', biz:'#C5C1E6', edu:'#F8E4CB' };
+const IC = {
+  bubbles:'<circle cx="24" cy="40" r="9"/><circle cx="52" cy="42" r="9"/><circle cx="98" cy="20" r="9"/><circle cx="34" cy="78" r="14"/><circle cx="98" cy="78" r="14"/>',
+  coil:[18,30,42,54,66,78,90,102].map(y => `<ellipse cx="60" cy="${y}" rx="42" ry="14"/>`).join(''),
+  venn:'<circle cx="60" cy="40" r="27"/><circle cx="42" cy="72" r="27"/><circle cx="78" cy="72" r="27"/>',
+  pie:'<circle cx="52" cy="74" r="38"/><path d="M52 74V8L104 38Z"/>',
+  layers:'<path d="M60 18L100 38L60 58L20 38Z"/><path d="M20 50L60 70L100 50"/><path d="M20 62L60 82L100 62"/><path d="M20 74L60 94L100 74"/>',
+  wave:'<path d="M14 60C14 30 46 30 46 60S78 90 78 60S106 36 106 60"/>'
+};
+const ICON_BY_ID = { meet:'bubbles', accel:'coil', conf:'venn', pharma:'pie' };
+const ICON_BY_DIR = { tech:'layers', sci:'pie', biz:'bubbles', edu:'wave' };
+const EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/></svg>';
+const LINK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3.2-3.2a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3.2 3.2a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg>';
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2,'0');
+const D = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const ddmm = dt => pad(dt.getDate()) + '.' + pad(dt.getMonth()+1);
+const dateLines = e => e.end ? [ddmm(D(e.start)), ddmm(D(e.end))] : [ddmm(D(e.start)), String(D(e.start).getFullYear())];
+const cond = e => (e.who.includes('all') ? 'Для всех' : e.who.includes('res') ? 'Резидентам' : e.who.includes('stud') ? 'По отбору' : 'Профессионалам') + ', ' + (e.pay === 'free' ? 'бесплатно' : 'платно');
+const word = n => n % 10 === 1 && n % 100 !== 11 ? 'событие' : [2,3,4].includes(n % 10) && ![12,13,14].includes(n % 100) ? 'события' : 'событий';
+
+function card(e, size, cls, extra = '') {
+  const row = size === 'L' || size === 'H';
+  const g = GR[e.d], light = e.d !== 'tech';
+  const media = e.img
+    ? `<div class="ph"><img src="${esc(e.img)}" alt="" style="object-position:${esc(e.pos || 'center 30%')}"><i class="bar-h"></i><i class="bar-v"></i></div>`
+    : `<div class="ico"><svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" aria-hidden="true">${IC[ICON_BY_ID[e.id] || ICON_BY_DIR[e.d]]}</svg></div>`;
+  const [d1, d2] = dateLines(e);
+  const noPairs = cls.startsWith('slide') && size === 'S';
+  const [pb, pd] = PILL[e.st];
+  return `<a href="#${esc(e.id)}" class="card card--${size} ${row ? 'card--row' : ''} ${cls}" style="--g1:${g[0]};--g2:${g[1]};--g2r:${g[2]};--fg:${FG[e.d]};--bar:${BAR[e.d]};--tagc:${light ? '#423D93' : '#FFFFFF'};--tagt:${light ? '#FFFFFF' : '#423D93'};--pb:${pb};--pd:${pd};--rule:${light ? 'rgba(66,61,147,.25)' : 'rgba(255,255,255,.45)'};${extra}">
+    <div class="card__media">${media}${e.flag ? `<span class="flag">${esc(e.flag)}</span>` : ''}</div>
+    <div class="card__body">
+      <div class="tags"><span class="tag tag--fill">${esc(e.type)}</span><span class="tag">${esc(FMT[e.fmt])}</span></div>
+      <div class="card__title"><b>${esc(e.b)}</b><span>${esc(e.l)}</span></div>
+      <div class="card__meta">
+        ${noPairs ? '<span></span>' : `<dl class="pairs"><div><dt>Место</dt><dd>${esc(FMT[e.fmt])}, ${esc(e.place)}</dd></div><div><dt>Участие</dt><dd>${esc(cond(e))}</dd></div></dl>`}
+        <div class="date"><span>${d1}</span><span>${d2}</span></div>
+      </div>
+      <div class="card__foot"><span class="pill"><i></i>${esc(e.status)}</span><span class="acts"><span title="Подробнее">${EYE}</span><span title="Ссылка на регистрацию">${LINK}</span></span></div>
+    </div></a>`;
+}
+
+/* ---------- состояние ---------- */
+const S = { dirs:new Set(), who:new Set(), fmt:new Set(['off','on','hyb']), pay:new Set(['free','paid']), q:'', week:1, month:false, mon:0, decAll:false };
+const pass = e => (!S.dirs.size || S.dirs.has(e.d)) && (!S.who.size || e.who.some(w => S.who.has(w))) && S.fmt.has(e.fmt) && S.pay.has(e.pay)
+  && (!S.q || (e.b + ' ' + e.l + ' ' + e.type + ' ' + e.place).toLowerCase().includes(S.q));
+const byId = Object.fromEntries(EVENTS.map(e => [e.id, e]));
+
+/* ---------- лента ---------- */
+const slider = document.getElementById('slider');
+slider.innerHTML = PAGES.flat().map(([id, size], i) => card(byId[id], size, 'slide slide--' + size, '--i:' + Math.min(i, 4))).join('');
+const slides = [...slider.children];
+const still = matchMedia('(prefers-reduced-motion:reduce)');
+function step(dir) {
+  const x = slider.scrollLeft, lefts = slides.map(el => el.offsetLeft - slider.offsetLeft);
+  const target = dir > 0 ? lefts.find(l => l > x + 8) : [...lefts].reverse().find(l => l < x - 8);
+  slider.scrollTo({ left: target === undefined ? (dir > 0 ? 0 : slider.scrollWidth) : target, behavior: still.matches ? 'auto' : 'smooth' });
+}
+document.getElementById('prev').onclick = () => step(-1);
+document.getElementById('next').onclick = () => step(1);
+slider.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); } if (e.key === 'ArrowRight') { e.preventDefault(); step(1); } });
+
+/* ---------- фильтры ---------- */
+const GROUPS = [ ['Направление','dirs',DIR], ['Для кого','who',WHO], ['Формат','fmt',FMT], ['Участие','pay',PAY] ];
+const fbody = document.getElementById('fbody');
+const count = (key, val) => EVENTS.filter(e => key === 'dirs' ? e.d === val : key === 'who' ? e.who.includes(val) : e[key] === val).length;
+function renderFilters() {
+  fbody.innerHTML = GROUPS.map(([title, key, map]) => `<fieldset><legend>${title}</legend>${Object.entries(map).map(([val, label]) =>
+    `<label class="opt ${key === 'dirs' ? 'opt--dir' : ''}" ${key === 'dirs' ? `style="--hl:${HL[val]}"` : ''}><input type="checkbox" data-k="${key}" value="${val}" ${S[key].has(val) ? 'checked' : ''}><span class="box"></span><span class="opt__label">${label}</span><span class="cnt">${count(key, val)}</span></label>`).join('')}</fieldset>`).join('')
+    + '<button class="note note--x" id="reset" type="button">Сбросить фильтры</button>';
+}
+fbody.addEventListener('change', e => { const i = e.target; if (!i.dataset.k) return; S[i.dataset.k][i.checked ? 'add' : 'delete'](i.value); update(); });
+fbody.addEventListener('click', e => { if (e.target.id !== 'reset') return;
+  S.dirs.clear(); S.who.clear(); S.fmt = new Set(['off','on','hyb']); S.pay = new Set(['free','paid']); S.q = ''; document.getElementById('q').value = ''; renderFilters(); update(); });
+const toggle = document.getElementById('toggle');
+toggle.onclick = () => { const f = document.getElementById('filters'); const open = f.classList.toggle('open'); toggle.setAttribute('aria-expanded', open); toggle.textContent = open ? 'Скрыть фильтры' : 'Показать фильтры'; };
+document.getElementById('q').addEventListener('input', e => { S.q = e.target.value.trim().toLowerCase(); update(); });
+
+/* ---------- календарь ---------- */
+const WEEKS = ['2026-11-30','2026-12-07','2026-12-14','2026-12-21','2026-12-28'].map(D);
+const MONTHS = [ { name:'Декабрь', year:2026, start:D('2026-11-30'), m:11 }, { name:'Январь', year:2027, start:D('2026-12-28'), m:0 } ];
+const WD = ['пн','вт','ср','чт','пт','сб','вс'];
+function marks() {
+  const m = {};
+  const add = (dt, d, k) => { const key = ddmm(dt) + dt.getFullYear(); (m[key] = m[key] || []).push([d, k]); };
+  EVENTS.filter(pass).forEach(e => {
+    const s = D(e.start), en = e.end ? D(e.end) : s;
+    for (let dt = new Date(s); dt <= en; dt.setDate(dt.getDate() + 1)) add(new Date(dt), e.d, +dt === +s ? 'n' : 'c');
+    if (e.moved) add(D(e.moved), e.d, 'o');
+  });
+  return m;
+}
+function renderCal() {
+  const mk = marks(), start = S.month ? MONTHS[S.mon].start : WEEKS[S.week], n = S.month ? 35 : 7;
+  let total = 0;
+  document.getElementById('cal').innerHTML = Array.from({ length:n }, (_, i) => {
+    const dt = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+    const list = mk[ddmm(dt) + dt.getFullYear()] || [];
+    total += list.filter(x => x[1] === 'n').length;
+    const out = S.month && dt.getMonth() !== MONTHS[S.mon].m;
+    return `<button class="day ${list.length && !out ? 'has' : ''} ${out ? 'out' : ''}" aria-label="${dt.getDate()}.${dt.getMonth()+1}${list.length ? ', есть события' : ''}">
+      <small class="${i % 7 > 4 ? 'we' : ''}">${WD[i % 7]}</small><strong>${pad(dt.getDate())}</strong>
+      <span class="dots">${list.map(([d, k]) => `<i class="${k}" style="background:${DOT[d]}"></i>`).join('')}</span></button>`;
+  }).join('');
+  const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6);
+  document.getElementById('calTitle').textContent = S.month ? MONTHS[S.mon].name + ' ' + MONTHS[S.mon].year : ddmm(start) + ' - ' + ddmm(end);
+  document.getElementById('calCount').textContent = total ? total + ' ' + word(total) : 'нет событий';
+  const mb = document.getElementById('monthBtn'); mb.setAttribute('aria-pressed', S.month); mb.setAttribute('aria-label', S.month ? 'Показать неделю' : 'Показать весь месяц');
+}
+document.getElementById('monthBtn').onclick = () => { S.month = !S.month; S.mon = S.week >= 4 ? 1 : 0; renderCal(); };
+document.getElementById('calPrev').onclick = () => { S.month ? S.mon = 0 : S.week = Math.max(0, S.week - 1); renderCal(); };
+document.getElementById('calNext').onclick = () => { S.month ? S.mon = 1 : S.week = Math.min(WEEKS.length - 1, S.week + 1); renderCal(); };
+
+/* ---------- сетка и прошедшие ---------- */
+const DEC_FIRST = 4;
+function renderGrid() {
+  const list = EVENTS.filter(e => e.grid !== false && pass(e));
+  const groups = MONTHS.map(m => ({ key:m.m, name:m.name, items:list.filter(e => D(e.start).getMonth() === m.m) })).filter(g => g.items.length);
+  document.getElementById('months').innerHTML = groups.length
+    ? groups.map(g => {
+        const head = `<h2 class="month__h">${g.name}<sup>${g.items.length} ${word(g.items.length)}</sup></h2>`;
+        if (g.key === 0) { /* январь открыт; кнопка ведёт в календарь января */
+          return `<section>${head}<div class="grid">${g.items.map(e => card(e, e.size, 'tile')).join('')}</div>
+            <button class="more" data-act="jan">Смотреть события<i aria-hidden="true">→</i></button></section>`;
+        }
+        const shown = S.decAll ? g.items : g.items.slice(0, DEC_FIRST), rest = g.items.length - shown.length;
+        return `<section>${head}<div class="grid">${shown.map(e => card(e, e.size, 'tile')).join('')}</div>
+          ${rest > 0 ? `<button class="more" data-act="dec">Ещё мероприятия <b>${rest}</b><i aria-hidden="true">↓</i></button>` : ''}</section>`;
+      }).join('')
+    : '<p class="empty">По выбранным фильтрам событий нет. Попробуйте снять часть галочек.</p>';
+  renderPast();
+}
+function renderPast() {
+  document.getElementById('past').innerHTML = PAST.slice(0, PAST_PER_PAGE).map(x => `<a href="#"><span class="d">${x.d}</span><span><b>${esc(x.b)}</b> ${esc(x.l)}</span><span style="font-size:13px">${esc(x.place)}</span><span style="font-size:12px">${esc(x.status)}</span><span aria-hidden="true">→</span></a>`).join('');
+}
+document.getElementById('months').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b) return;
+  if (b.dataset.act === 'dec') { S.decAll = true; renderGrid(); return; }
+  S.month = true; S.mon = 1; renderCal(); document.getElementById('cal').closest('section').scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth' }); });
+document.getElementById('up').onclick = () => scrollTo({ top: 0, behavior: still.matches ? 'auto' : 'smooth' });
+
+/* ---------- «лист бумаги»: наклон карточки за курсором ---------- */
+const fine = matchMedia('(hover:hover) and (pointer:fine)');
+document.addEventListener('pointermove', e => {
+  if (!fine.matches || still.matches) return;
+  const c = e.target.closest && e.target.closest('.card'); if (!c) return;
+  const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+  const k = Math.min(1, 520 / Math.max(r.width, r.height));
+  c.classList.add('tilt');
+  c.style.setProperty('--rx', (-y * 9 * k).toFixed(2) + 'deg'); c.style.setProperty('--ry', (x * 11 * k).toFixed(2) + 'deg');
+  c.style.setProperty('--gx', ((x + .5) * 100).toFixed(1) + '%'); c.style.setProperty('--gy', ((y + .5) * 100).toFixed(1) + '%');
+});
+document.addEventListener('pointerout', e => { const c = e.target.closest && e.target.closest('.card'); if (c && !c.contains(e.relatedTarget)) { c.classList.remove('tilt'); c.style.setProperty('--rx', '0deg'); c.style.setProperty('--ry', '0deg'); } });
+
+function update() { renderCal(); renderGrid(); }
+renderFilters(); update();
+}
+</script>
+</body>
+</html>
