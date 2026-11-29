@@ -167,7 +167,7 @@ button{font:inherit;color:inherit;cursor:pointer;border-radius:0}
   <section class="slide s-title" aria-label="Титульный слайд">
     <h1 data-in>Команда<br>«Идентификация хурмы»</h1>
     <p class="sub" data-in style="--d:1">Цифровая афиша ИНТЦ «Сириус»</p>
-    <img class="logo-big" src="img/logo-sirius.svg" alt="Сириус">
+    <img class="logo-big" src="img/logo-sirius-ink.svg" alt="Сириус">
     <div class="brand" data-in style="--d:2">СБЕР <i>×</i> aaa.design</div>
   </section>
 
@@ -359,6 +359,12 @@ button{font:inherit;color:inherit;cursor:pointer;border-radius:0}
 const stage = document.getElementById('stage');
 const slides = [...stage.querySelectorAll('.slide')];
 let cur = 0;
+/* типограф: короткие предлоги и союзы не висят в конце строки */
+(function nbsp(root) {
+  const re = /(^|[\s(«])(для|и|в|во|с|со|о|об|на|по|к|ко|от|до|из|за|у|а|но|не|ли|же)\s+/gi;
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for (let n; (n = w.nextNode());) if (/\S/.test(n.nodeValue)) n.nodeValue = n.nodeValue.replace(re, '$1$2\u00a0').replace(re, '$1$2\u00a0');
+})(stage);
 slides.forEach((s, i) => { const pg = s.querySelector('.pg'); if (pg) pg.textContent = i + 1; });
 
 /* масштаб сцены под окно */
