@@ -411,7 +411,6 @@ function wake(sl) {
     let first = true;
     f.addEventListener('load', () => {
       f.parentElement.querySelector('.loading')?.remove(); prep(f);
-      if (first && sl.classList.contains('s-struct')) show(sl.querySelector('.step'));
       if (f.dataset.auto === 'pop') setTimeout(() => { try { f.contentDocument.querySelector('[data-eye="lect"]')?.click(); } catch (e) {} }, 900);
       first = false;
     });
