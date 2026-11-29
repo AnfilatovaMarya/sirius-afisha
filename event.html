@@ -75,7 +75,7 @@ button{cursor:pointer}
 .card__title{font-size:24px;line-height:1.15;letter-spacing:.005em;text-wrap:balance;hyphens:manual}
 .card__title b{display:block;font-weight:700}.card__title span{display:block;font-weight:400}
 .card__meta{margin-top:auto;padding-top:24px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
-.pairs{margin:0;display:grid;gap:12px;font-size:13px;line-height:1.35}
+.pairs{margin:0;display:grid;gap:12px;font-size:15px;line-height:1.35}
 .pairs dt{font-weight:600}.pairs dd{margin:0}
 .date{font-size:32px;line-height:1;text-align:right;white-space:nowrap}.date span{display:block}
 .card__foot{display:flex;align-items:center;gap:12px;margin-top:22px;padding-top:21px;border-top:1px solid var(--rule)}
@@ -101,7 +101,7 @@ button{cursor:pointer}
 .pop__x{position:absolute;top:12px;right:12px;z-index:3;width:40px;height:40px;border:0;background:#fff;color:#423D93;font-size:22px;line-height:1;display:grid;place-items:center}
 .pop__when{font-size:18px;margin:0 0 14px}.pop__when b{font-weight:600}
 .pop__desc{margin:16px 0 0;font-size:16px;line-height:1.45}
-.pop__facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 0;font-size:14px}
+.pop__facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 0;font-size:16px}
 .pop__facts dt{font-weight:600}.pop__facts dd{margin:2px 0 0}
 .pop__foot{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:22px;padding-top:18px;border-top:1px solid var(--rule)}
 .pop__btn{display:inline-flex;align-items:center;height:40px;padding:0 18px;font-size:14px;font-weight:600;text-decoration:none;border:1px solid var(--tagc);color:var(--fg)}
@@ -219,6 +219,8 @@ legend{padding:0 0 12px;font-size:14px}
 .card:hover{transform:scale(1.02)}
 @media (prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
 /* ---- страница события ---- */
+.ev-card{margin-top:20px;height:570px}.ev-card:hover{transform:none}.ev-card.card--row .card__media{height:100%}
+@media (max-width:980px){.ev-card{height:auto}.ev-card.card--row{flex-direction:column;background:linear-gradient(180deg,var(--g1),var(--g2))}.ev-card.card--row .card__media{height:auto;flex-basis:auto;aspect-ratio:4/3;padding:var(--fr) var(--fr) 0}}
 .ev-hero{display:flex;min-height:500px;margin-top:20px;background:linear-gradient(90deg,#E5E4F6,#8681D5 64%,#8681D5);color:#fff;--bar:#99C8EE;--t:14px;--fr:20px}
 .ev-hero__media{position:relative;flex:0 0 49%;padding:var(--fr) 0 var(--fr) var(--fr)}
 .ev-hero__media .ph{min-height:420px}
@@ -280,17 +282,16 @@ legend{padding:0 0 12px;font-size:14px}
   <nav class="crumbs" aria-label="Хлебные крошки"><a href="index.html">Главная</a><span aria-hidden="true">→</span><a href="index.html">Мероприятия</a><span aria-hidden="true">→</span><a href="index.html">Цифровая афиша</a><span aria-hidden="true">→</span><span aria-current="page" style="font-weight:600">Технологический форум «Сириус Инновации»</span></nav>
 
   <article>
-    <section class="ev-hero" aria-label="Главное о событии">
-      <div class="ev-hero__media"><div class="ph"><img src="img/p5.jpg" alt="Участники встречи в зале Технопарка ИНТЦ" style="object-position:center 35%"><i class="bar-h"></i><i class="bar-v"></i></div></div>
-      <div class="ev-hero__body">
-        <p class="ev-when" style="margin:0"><b>10–11 декабря 2026 г.</b>10:00 – 18:00</p>
-        <div class="tags"><span class="tag tag--fill">Форум</span><span class="tag">Профессионалам</span><span class="tag">Офлайн</span></div>
-        <h1 class="ev-title"><span>Технологический форум</span><b>«Сириус Инновации»</b></h1>
-        <div class="ev-hero__foot">
-          <span class="pill"><i></i>Регистрация до 08.12</span>
-          <a class="btn-light" href="#">Участвовать →</a>
-          <button class="share share--light" type="button" data-share aria-label="Поделиться ссылкой"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></button>
+    <section class="card card--L card--row ev-card" aria-label="Главное о событии" style="--g1:#E5E4F6;--g2:#8681D5;--g2r:#8681D5;--fg:#FFFFFF;--bar:#99C8EE;--tagc:#FFFFFF;--tagt:#423D93;--pb:#DAFDB1;--pd:#8FEA20;--rule:rgba(255,255,255,.45)">
+      <div class="card__media"><div class="ph"><img src="img/p5.jpg" alt="Участники встречи в зале Технопарка ИНТЦ" style="object-position:center 35%"><i class="bar-h"></i><i class="bar-v"></i></div></div>
+      <div class="card__body">
+        <div class="tags"><span class="tag tag--fill">Форум</span><span class="tag">Офлайн</span></div>
+        <h1 class="card__title" style="margin:0"><b>Сириус Инновации</b><span>Технологический форум</span></h1>
+        <div class="card__meta">
+          <dl class="pairs"><div><dt>Место</dt><dd>Офлайн, Технопарк ИНТЦ</dd></div><div><dt>Участие</dt><dd>Для всех, бесплатно</dd></div></dl>
+          <div class="date"><span>10.12</span><span>11.12</span></div>
         </div>
+        <div class="card__foot"><span class="pill"><i></i>Регистрация до 08.12</span><span class="acts"><button class="lnk" type="button" data-share aria-label="Поделиться ссылкой"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></button><a class="lnk" href="#" aria-label="Регистрация в «Сириус Онлайн»"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3.2-3.2a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3.2 3.2a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg></a></span></div>
       </div>
     </section>
 
