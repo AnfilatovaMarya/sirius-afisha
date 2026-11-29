@@ -73,11 +73,12 @@ button{font:inherit;color:inherit;cursor:pointer;border-radius:0}
 
 /* 6. адаптив */
 .s-adapt{background:linear-gradient(110deg,#FFFFFF 35%,#E7F3FF)}
-.device{position:absolute;top:190px;background:#fff;overflow:hidden;box-shadow:0 30px 80px rgba(43,39,96,.22),0 0 0 2px var(--ink)}
+.device{position:absolute;top:150px;background:#fff;overflow:hidden;box-shadow:0 30px 80px rgba(43,39,96,.22),0 0 0 2px var(--ink)}
 .device .viewport{position:absolute;inset:0}
-.device--tab{left:500px;width:540px;height:740px;border-radius:26px}
-.device--phone{left:1120px;width:342px;height:740px;border-radius:40px}
-.cap{position:absolute;top:948px;margin:0;font-size:20px;opacity:.75}
+.device--tab{left:800px;width:540px;height:740px;border-radius:26px}
+.device--phone{left:1420px;width:342px;height:740px;border-radius:40px}
+.adapt-h{font-size:88px!important}
+.cap{position:absolute;top:906px;margin:0;font-size:20px;opacity:.75}
 
 
 /* визуальная концепция */
@@ -333,11 +334,11 @@ button{font:inherit;color:inherit;cursor:pointer;border-radius:0}
 
   <!-- 6 -->
   <section class="slide s-adapt" aria-label="Адаптивная версия">
-    <h2 data-in>Адаптивная вёрстка</h2>
+    <h2 data-in class="adapt-h">Адаптивная<br>вёрстка</h2>
     <div class="device device--tab" data-in style="--d:1"><div class="viewport"><div class="loading">Загружаем…</div><iframe data-src="index.html" data-w="820" title="Живой сайт: планшет"></iframe></div></div>
     <div class="device device--phone" data-in style="--d:2"><div class="viewport"><div class="loading">…</div><iframe data-src="index.html" data-w="390" title="Живой сайт: телефон"></iframe></div></div>
-    <p class="cap" data-in style="--d:3;left:500px">Планшет</p>
-    <p class="cap" data-in style="--d:3;left:1120px">Телефон</p>
+    <p class="cap" data-in style="--d:3;left:800px">Планшет</p>
+    <p class="cap" data-in style="--d:3;left:1420px">Телефон</p>
     <div class="foot"><span>«Макет+» | Сбер Сочи × aaa.design</span><span class="pg"></span></div>
   </section>
 
