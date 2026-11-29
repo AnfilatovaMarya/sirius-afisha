@@ -330,7 +330,7 @@ function card(e, size, cls, extra = '') {
   const [d1, d2] = dateLines(e);
   const noPairs = cls.startsWith('slide') && size === 'S';
   const [pb, pd] = PILL[e.st];
-  return `<a href="#${esc(e.id)}" class="card card--${size} ${row ? 'card--row' : ''} ${cls}" style="--g1:${g[0]};--g2:${g[1]};--g2r:${g[2]};--fg:${FG[e.d]};--bar:${BAR[e.d]};--tagc:${light ? '#423D93' : '#FFFFFF'};--tagt:${light ? '#FFFFFF' : '#423D93'};--pb:${pb};--pd:${pd};--rule:${light ? 'rgba(66,61,147,.25)' : 'rgba(255,255,255,.45)'};${extra}">
+  return `<a href="${e.id === 'innov' ? 'event.html' : '#' + esc(e.id)}" class="card card--${size} ${row ? 'card--row' : ''} ${cls}" style="--g1:${g[0]};--g2:${g[1]};--g2r:${g[2]};--fg:${FG[e.d]};--bar:${BAR[e.d]};--tagc:${light ? '#423D93' : '#FFFFFF'};--tagt:${light ? '#FFFFFF' : '#423D93'};--pb:${pb};--pd:${pd};--rule:${light ? 'rgba(66,61,147,.25)' : 'rgba(255,255,255,.45)'};${extra}">
     <div class="card__media">${media}${e.flag ? `<span class="flag">${esc(e.flag)}</span>` : ''}</div>
     <div class="card__body">
       <div class="tags"><span class="tag tag--fill">${esc(e.type)}</span><span class="tag">${esc(FMT[e.fmt])}</span></div>
