@@ -105,7 +105,10 @@ button{cursor:pointer}
 .pop__facts dt{font-weight:600}.pop__facts dd{margin:2px 0 0}
 .pop__foot{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:22px;padding-top:18px;border-top:1px solid var(--rule)}
 .pop__btn{display:inline-flex;align-items:center;height:40px;padding:0 18px;font-size:14px;font-weight:600;text-decoration:none;border:1px solid var(--tagc);color:var(--fg)}
-.pop__btn--fill{background:var(--tagc);color:var(--tagt);margin-left:auto}
+.pop__btn--fill{background:var(--tagc);color:var(--tagt)}
+.pop__media .pill{position:absolute;left:12px;top:12px;z-index:2}
+.pop__more{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--fg);text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--rule)}
+.pop__more:hover{text-decoration-color:currentColor}.pop__more svg{width:18px;height:18px}
 @media (prefers-reduced-motion:reduce){.eye:hover svg,.eye:focus-visible svg,.pop[open]{animation:none}}
 
 .slide{height:clamp(420px,calc(100svh - 330px),570px)}
@@ -386,13 +389,13 @@ const pop = document.getElementById('pop'); let lastEye = null;
 document.addEventListener('click', ev => { const b = ev.target.closest('[data-eye]'); if (!b) return; ev.preventDefault();
   const e = MORE[+b.dataset.eye]; lastEye = b;
   pop.setAttribute('style', vars(e) + ';--t:12px;--fr:0px');
-  pop.innerHTML = `<button class="pop__x" type="button" aria-label="Закрыть">×</button><div class="pop__media">${media(e)}</div>
+  pop.innerHTML = `<button class="pop__x" type="button" aria-label="Закрыть">×</button><div class="pop__media">${media(e)}<span class="pill"><i></i>${esc(e.st[2])}</span></div>
     <div class="pop__body"><p class="pop__when"><b>${e.when}</b></p>
     <div class="tags"><span class="tag tag--fill">${esc(e.type)}</span><span class="tag">${esc(e.fmt)}</span><span class="tag">${esc(e.dir)}</span></div>
     <h2 class="card__title" id="popTitle" style="margin:0"><b>${esc(e.b)}</b><span>${esc(e.l)}</span></h2>
     <p class="pop__desc">${esc(e.desc)}</p>
     <dl class="pop__facts"><div><dt>Место</dt><dd>${esc(e.fmt)}, ${esc(e.place)}</dd></div><div><dt>Участие</dt><dd>${esc(e.cond)}</dd></div></dl>
-    <div class="pop__foot"><span class="pill"><i></i>${esc(e.st[2])}</span><a class="pop__btn" href="index.html">Подробнее</a><a class="pop__btn pop__btn--fill" href="#">Участвовать →</a></div></div>`;
+    <div class="pop__foot"><a class="pop__btn pop__btn--fill" href="#">Участвовать →</a><a class="pop__more" href="index.html">${EYE}Подробнее</a></div></div>`;
   pop.showModal(); pop.querySelector('.pop__x').focus(); });
 pop.addEventListener('click', ev => { if (ev.target === pop || ev.target.closest('.pop__x')) pop.close(); });
 pop.addEventListener('close', () => { if (lastEye) lastEye.focus(); });
