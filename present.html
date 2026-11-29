@@ -439,6 +439,7 @@ function prep(f) {
   try {
     const d = f.contentDocument, st = d.createElement('style');
     st.textContent = `.pz-hl{position:relative;z-index:5;outline:4px solid #8782D5;outline-offset:10px;box-shadow:0 0 0 10px #fff,0 0 0 200vmax rgba(43,39,96,.42)}
+      #filters.pz-hl{margin-left:calc(-1 * var(--pad));padding-left:var(--pad);background:#fff;outline-offset:0;box-shadow:0 0 0 200vmax rgba(43,39,96,.42)}
       .pz-mark{outline:6px solid #8FEA20;outline-offset:6px;transform:scale(1.02)} html{scroll-behavior:smooth} .pop::backdrop{backdrop-filter:none;background:rgba(43,39,96,.5)}`;
     d.head.appendChild(st);
   } catch (e) { /* другой домен — сайт просто остаётся живым */ }
