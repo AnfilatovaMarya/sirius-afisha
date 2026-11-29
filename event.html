@@ -355,6 +355,7 @@ legend{padding:0 0 12px;font-size:14px}
 
 <script>
 {
+const nb = s => String(s).replace(/(^|[\s(«])(для|и|в|во|с|со|о|об|на|по|к|ко|от|до|из|за|у|а|но|не)\s+/gi, '$1$2 ');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const MORE = [
   { id:'hotel', desc:'Технологические решения для гостеприимства и туризма: цифровые сервисы и автоматизация.', when:'15 декабря', dir:'Технологии', b:'Технологии будущего', l:'Гостиничная индустрия', type:'Форум', fmt:'Гибрид', place:'Конференц-площадка', cond:'Для всех, платно', d:['15.12'], st:['#DAFDB1','#8FEA20','Регистрация до 13.12'], g:['#DAD9F2','#8681D5'], fg:'#fff', tag:['#fff','#423D93'], bar:'#99C8EE', img:'img/p1.jpg', pos:'center 30%' },
@@ -380,10 +381,10 @@ document.addEventListener('click', ev => { const b = ev.target.closest('[data-ey
   pop.innerHTML = `<button class="pop__x" type="button" aria-label="Закрыть">×</button><div class="pop__media">${media(e)}<span class="pill"><i></i>${esc(e.st[2])}</span></div>
     <div class="pop__body"><p class="pop__when"><b>${e.when}</b></p>
     <div class="tags"><span class="tag tag--fill">${esc(e.type)}</span><span class="tag">${esc(e.fmt)}</span><span class="tag">${esc(e.dir)}</span></div>
-    <h2 class="card__title" id="popTitle" style="margin:0"><b>${esc(e.b)}</b><span>${esc(e.l)}</span></h2>
-    <p class="pop__desc">${esc(e.desc)}</p>
-    <dl class="pop__facts"><div><dt>Место</dt><dd>${esc(e.fmt)}, ${esc(e.place)}</dd></div><div><dt>Участие</dt><dd>${esc(e.cond)}</dd></div></dl>
-    <div class="pop__foot"><a class="pop__btn pop__btn--fill" href="#">Участвовать →</a><a class="pop__more" href="index.html">Подробнее →</a></div></div>`;
+    <h2 class="card__title" id="popTitle" style="margin:0"><b>${nb(esc(e.b))}</b><span>${nb(esc(e.l))}</span></h2>
+    <p class="pop__desc">${nb(esc(e.desc))}</p>
+    <dl class="pop__facts"><div><dt>Место</dt><dd>${nb(esc(e.fmt) + ', ' + esc(e.place))}</dd></div><div><dt>Участие</dt><dd>${nb(esc(e.cond))}</dd></div></dl>
+    <div class="pop__foot"><a class="pop__btn pop__btn--fill" href="#">Участвовать</a><a class="pop__btn" href="index.html">Подробнее</a></div></div>`;
   pop.showModal(); pop.querySelector('.pop__x').focus(); });
 pop.addEventListener('click', ev => { if (ev.target === pop || ev.target.closest('.pop__x')) pop.close(); });
 pop.addEventListener('close', () => { if (lastEye) lastEye.focus(); });
