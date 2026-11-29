@@ -495,7 +495,7 @@ function openPop(id, from) {
       <h2 class="card__title" id="popTitle" style="margin:0"><b>${nb(esc(e.b))}</b><span>${nb(esc(e.l))}</span></h2>
       ${e.desc ? `<p class="pop__desc">${nb(esc(e.desc))}</p>` : ''}
       <dl class="pop__facts"><div><dt>Место</dt><dd>${nb(esc(FMT[e.fmt]) + ', ' + esc(e.place))}</dd></div><div><dt>Участие</dt><dd>${nb(esc(cond(e)))}</dd></div></dl>
-      <div class="pop__foot"><a class="pop__btn pop__btn--fill" href="https://intc.sirius.ru/" target="_blank" rel="noopener">Участвовать</a><a class="pop__btn" href="${href}">Подробнее</a></div>
+      <div class="pop__foot"><a class="pop__btn pop__btn--fill" href="https://auth.sirius.online/" target="_blank" rel="noopener">Участвовать</a><a class="pop__btn" href="${href}">Подробнее</a></div>
     </div>`;
   lastEye = from || null;
   pop.showModal();
