@@ -84,7 +84,32 @@ button{cursor:pointer}
 .card__foot{display:flex;align-items:center;gap:12px;margin-top:22px;padding-top:21px;border-top:1px solid var(--rule)}
 .pill{display:inline-flex;align-items:center;gap:8px;height:24px;padding:0 12px 0 4px;border-radius:999px;background:var(--pb);color:var(--deep);font-size:12px;white-space:nowrap}
 .pill i{width:16px;height:16px;border-radius:50%;background:var(--pd)}
-.acts{margin-left:auto;display:flex;gap:10px}.acts svg{width:22px;height:22px;display:block}
+.acts{margin-left:auto;display:flex;gap:6px;position:relative;z-index:2}.acts svg{width:22px;height:22px;display:block}
+.eye,.lnk{width:32px;height:32px;display:grid;place-items:center;border:0;background:none;color:inherit;padding:0}
+.eye svg{transform-origin:50% 50%}
+.eye:hover svg,.eye:focus-visible svg{animation:blink 1.6s ease-in-out infinite}
+@keyframes blink{0%,40%,52%,100%{transform:scaleY(1)}46%{transform:scaleY(.08)}}
+.lnk:hover svg{transform:rotate(-12deg)}.lnk svg{transition:transform .25s}
+.card__link{color:inherit;text-decoration:none;display:block}
+.card__link::before{content:"";position:absolute;inset:0;z-index:1}
+.card__link:focus-visible{outline:none}.card:has(.card__link:focus-visible){outline:2px solid var(--ink);outline-offset:3px}
+/* поп-ап */
+.pop{border:0;padding:0;width:min(560px,calc(100vw - 32px));max-height:calc(100svh - 32px);background:linear-gradient(180deg,var(--g1),var(--g2));color:var(--fg);overflow:auto}
+.pop::backdrop{background:rgba(43,39,96,.45);backdrop-filter:blur(3px)}
+.pop[open]{animation:popin .35s cubic-bezier(.2,.7,.2,1)}
+@keyframes popin{from{opacity:0;transform:translateY(16px) scale(.98)}}
+.pop__media{position:relative;height:220px;margin:20px 20px 0}
+.pop__media .ph{height:100%}.pop__media .ico{inset:0}
+.pop__body{padding:20px}
+.pop__x{position:absolute;top:12px;right:12px;z-index:3;width:40px;height:40px;border:0;background:#fff;color:#423D93;font-size:22px;line-height:1;display:grid;place-items:center}
+.pop__when{font-size:18px;margin:0 0 14px}.pop__when b{font-weight:600}
+.pop__desc{margin:16px 0 0;font-size:16px;line-height:1.45}
+.pop__facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 0;font-size:14px}
+.pop__facts dt{font-weight:600}.pop__facts dd{margin:2px 0 0}
+.pop__foot{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:22px;padding-top:18px;border-top:1px solid var(--rule)}
+.pop__btn{display:inline-flex;align-items:center;height:40px;padding:0 18px;font-size:14px;font-weight:600;text-decoration:none;border:1px solid var(--tagc);color:var(--fg)}
+.pop__btn--fill{background:var(--tagc);color:var(--tagt);margin-left:auto}
+@media (prefers-reduced-motion:reduce){.eye:hover svg,.eye:focus-visible svg,.pop[open]{animation:none}}
 
 .slide{height:clamp(420px,calc(100svh - 330px),570px)}
 .slide.card--row .card__media{height:100%}
@@ -245,6 +270,8 @@ legend{padding:0 0 12px;font-size:14px}
   </div>
 </div>
 
+<dialog class="pop" id="pop" aria-labelledby="popTitle"></dialog>
+
 <footer class="foot wrap">
   <div class="foot__top">
     <div class="foot__brand">
@@ -270,16 +297,16 @@ const WHO = { all:'Для всех', res:'Резидентам', stud:'Школ�
 const FMT = { off:'Офлайн', on:'Онлайн', hyb:'Гибрид' };
 const PAY = { free:'Бесплатное', paid:'Платное' };
 const EVENTS = [
-  { id:'innov', d:'tech', b:'Сириус Инновации', l:'Технологический форум', type:'Форум', fmt:'off', place:'Технопарк ИНТЦ', who:['all','pro'], pay:'free', start:'2026-12-10', end:'2026-12-11', st:'open', status:'Регистрация до 08.12', img:'img/p5.jpg', pos:'center 35%', grid:false },
-  { id:'meet', d:'biz', b:'Встреча резидентов', l:'Новые проекты', type:'Встреча', fmt:'off', place:'Технопарк ИНТЦ', who:['res'], pay:'free', start:'2026-12-03', st:'open', status:'Регистрация до 02.12', size:'S' },
-  { id:'start', d:'edu', b:'Хакатон «Старт»', l:'Для лицеистов и гимназистов', type:'Хакатон', fmt:'off', place:'Образовательная площадка', who:['stud'], pay:'free', start:'2026-12-05', end:'2026-12-06', st:'select', status:'Отбор завершён', img:'img/p3.jpg', pos:'center 25%', size:'H' },
-  { id:'accel', d:'biz', b:'Акселератор «Сириус»', l:'Интенсив для команд', type:'Интенсив', fmt:'hyb', place:'Университет «Сириус»', who:['res','pro'], pay:'free', start:'2026-12-08', end:'2026-12-09', st:'closed', status:'Регистрация закрыта', size:'H' },
-  { id:'hotel', d:'tech', b:'Технологии будущего', l:'Гостиничная индустрия', type:'Форум', fmt:'hyb', place:'Конференц-площадка', who:['all','pro'], pay:'paid', start:'2026-12-15', st:'open', status:'Регистрация до 13.12', img:'img/p1.jpg', pos:'center 30%', size:'S' },
-  { id:'conf', d:'sci', b:'Конференция ИНТЦ', l:'Обмен практиками', type:'Конференция', fmt:'on', place:'Видеоконференция', who:['all','pro'], pay:'free', start:'2026-12-17', st:'open', status:'Регистрация до 16.12', size:'S' },
-  { id:'ctrl', d:'edu', b:'Ctrl+Vibe', l:'Мобильная разработка', type:'Хакатон', fmt:'off', place:'Учебная площадка', who:['stud'], pay:'free', start:'2026-12-18', end:'2026-12-20', moved:'2026-12-11', st:'moved', status:'Перенесено с 11.12', flag:'Новая дата', img:'img/p6.jpg', pos:'center 20%', size:'S' },
-  { id:'lect', d:'sci', b:'Лекторий', l:'Научно-популярный', type:'Лекторий', fmt:'off', place:'Парк науки и искусства', who:['all'], pay:'free', start:'2026-12-23', st:'soon', status:'Регистрация скоро', img:'img/p4.jpg', pos:'center 40%', size:'S' },
-  { id:'expo', d:'tech', b:'Выставка', l:'Проекты резидентов ИНТЦ', type:'Выставка', fmt:'off', place:'Парк науки и искусства', who:['all','pro'], pay:'free', start:'2026-12-23', st:'open', status:'Регистрация до 22.12', img:'img/p7.jpg', pos:'center 60%', size:'L' },
-  { id:'pharma', d:'sci', b:'Фармфорум «Россия — Китай»', l:'Международный, Шанхай', type:'Международный форум', fmt:'hyb', place:'Шанхай', who:['all','pro'], pay:'paid', start:'2027-01-22', st:'soon', status:'Регистрация скоро', size:'L' }
+  { id:'innov', desc:'Форум о выводе технологий на рынок и деловой кооперации. Для технологических компаний, стартапов и инвесторов.', time:'10:00 – 18:00',  d:'tech', b:'Сириус Инновации', l:'Технологический форум', type:'Форум', fmt:'off', place:'Технопарк ИНТЦ', who:['all','pro'], pay:'free', start:'2026-12-10', end:'2026-12-11', st:'open', status:'Регистрация до 08.12', img:'img/p5.jpg', pos:'center 35%', grid:false },
+  { id:'meet', desc:'Резиденты ИНТЦ представляют новые проекты и обсуждают совместные задачи.',  d:'biz', b:'Встреча резидентов', l:'Новые проекты', type:'Встреча', fmt:'off', place:'Технопарк ИНТЦ', who:['res'], pay:'free', start:'2026-12-03', st:'open', status:'Регистрация до 02.12', size:'S' },
+  { id:'start', desc:'Командная работа школьников над собственными ИИ-инструментами.',  d:'edu', b:'Хакатон «Старт»', l:'Для лицеистов и гимназистов', type:'Хакатон', fmt:'off', place:'Образовательная площадка', who:['stud'], pay:'free', start:'2026-12-05', end:'2026-12-06', st:'select', status:'Отбор завершён', img:'img/p3.jpg', pos:'center 25%', size:'H' },
+  { id:'accel', desc:'Интенсив для команд резидентов и научных коллективов.',  d:'biz', b:'Акселератор «Сириус»', l:'Интенсив для команд', type:'Интенсив', fmt:'hyb', place:'Университет «Сириус»', who:['res','pro'], pay:'free', start:'2026-12-08', end:'2026-12-09', st:'closed', status:'Регистрация закрыта', size:'H' },
+  { id:'hotel', desc:'Технологические решения для гостеприимства и туризма: цифровые сервисы и автоматизация.',  d:'tech', b:'Технологии будущего', l:'Гостиничная индустрия', type:'Форум', fmt:'hyb', place:'Конференц-площадка', who:['all','pro'], pay:'paid', start:'2026-12-15', st:'open', status:'Регистрация до 13.12', img:'img/p1.jpg', pos:'center 30%', size:'S' },
+  { id:'conf', desc:'Обмен практиками развития инновационных научно-технологических центров.',  d:'sci', b:'Конференция ИНТЦ', l:'Обмен практиками', type:'Конференция', fmt:'on', place:'Видеоконференция', who:['all','pro'], pay:'free', start:'2026-12-17', st:'open', status:'Регистрация до 16.12', size:'S' },
+  { id:'ctrl', desc:'Практический хакатон по созданию цифровых продуктов.',  d:'edu', b:'Ctrl+Vibe', l:'Мобильная разработка', type:'Хакатон', fmt:'off', place:'Учебная площадка', who:['stud'], pay:'free', start:'2026-12-18', end:'2026-12-20', moved:'2026-12-11', st:'moved', status:'Перенесено с 11.12', flag:'Новая дата', img:'img/p6.jpg', pos:'center 20%', size:'S' },
+  { id:'lect', desc:'Открытые выступления о науке и технологических разработках.',  d:'sci', b:'Лекторий', l:'Научно-популярный', type:'Лекторий', fmt:'off', place:'Парк науки и искусства', who:['all'], pay:'free', start:'2026-12-23', st:'soon', status:'Регистрация скоро', img:'img/p4.jpg', pos:'center 40%', size:'S' },
+  { id:'expo', desc:'Знакомство с технологическими проектами резидентов ИНТЦ.',  d:'tech', b:'Выставка', l:'Проекты резидентов ИНТЦ', type:'Выставка', fmt:'off', place:'Парк науки и искусства', who:['all','pro'], pay:'free', start:'2026-12-23', st:'open', status:'Регистрация до 22.12', img:'img/p7.jpg', pos:'center 60%', size:'L' },
+  { id:'pharma', desc:'Клинические исследования, регулирование и партнёрство в фармацевтике. Можно участвовать онлайн.',  d:'sci', b:'Фармфорум «Россия — Китай»', l:'Международный, Шанхай', type:'Международный форум', fmt:'hyb', place:'Шанхай', who:['all','pro'], pay:'paid', start:'2027-01-22', st:'soon', status:'Регистрация скоро', size:'L' }
 ];
 /* прошедшие: темы из новостей ИНТЦ, даты демонстрационные — заменить на реальные */
 const PAST = [
@@ -330,17 +357,18 @@ function card(e, size, cls, extra = '') {
   const [d1, d2] = dateLines(e);
   const noPairs = cls.startsWith('slide') && size === 'S';
   const [pb, pd] = PILL[e.st];
-  return `<a href="${e.id === 'innov' ? 'event.html' : '#' + esc(e.id)}" class="card card--${size} ${row ? 'card--row' : ''} ${cls}" style="--g1:${g[0]};--g2:${g[1]};--g2r:${g[2]};--fg:${FG[e.d]};--bar:${BAR[e.d]};--tagc:${light ? '#423D93' : '#FFFFFF'};--tagt:${light ? '#FFFFFF' : '#423D93'};--pb:${pb};--pd:${pd};--rule:${light ? 'rgba(66,61,147,.25)' : 'rgba(255,255,255,.45)'};${extra}">
+  const href = e.id === 'innov' ? 'event.html' : '#' + esc(e.id);
+  return `<div class="card card--${size} ${row ? 'card--row' : ''} ${cls}" style="--g1:${g[0]};--g2:${g[1]};--g2r:${g[2]};--fg:${FG[e.d]};--bar:${BAR[e.d]};--tagc:${light ? '#423D93' : '#FFFFFF'};--tagt:${light ? '#FFFFFF' : '#423D93'};--pb:${pb};--pd:${pd};--rule:${light ? 'rgba(66,61,147,.25)' : 'rgba(255,255,255,.45)'};${extra}">
     <div class="card__media">${media}${e.flag ? `<span class="flag">${esc(e.flag)}</span>` : ''}</div>
     <div class="card__body">
       <div class="tags"><span class="tag tag--fill">${esc(e.type)}</span><span class="tag">${esc(FMT[e.fmt])}</span></div>
-      <div class="card__title"><b>${esc(e.b)}</b><span>${esc(e.l)}</span></div>
+      <a class="card__title card__link" href="${href}"><b>${esc(e.b)}</b><span>${esc(e.l)}</span></a>
       <div class="card__meta">
         ${noPairs ? '<span></span>' : `<dl class="pairs"><div><dt>Место</dt><dd>${esc(FMT[e.fmt])}, ${esc(e.place)}</dd></div><div><dt>Участие</dt><dd>${esc(cond(e))}</dd></div></dl>`}
         <div class="date"><span>${d1}</span>${d2 ? `<span>${d2}</span>` : ''}</div>
       </div>
-      <div class="card__foot"><span class="pill"><i></i>${esc(e.status)}</span><span class="acts"><span title="Подробнее">${EYE}</span><span title="Ссылка на регистрацию">${LINK}</span></span></div>
-    </div></a>`;
+      <div class="card__foot"><span class="pill"><i></i>${esc(e.status)}</span><span class="acts"><button class="eye" type="button" data-eye="${esc(e.id)}" aria-label="Кратко о событии: ${esc(e.b)}" aria-haspopup="dialog">${EYE}</button><a class="lnk" href="${href}" aria-label="Открыть страницу события">${LINK}</a></span></div>
+    </div></div>`;
 }
 
 /* ---------- состояние ---------- */
@@ -453,6 +481,37 @@ document.addEventListener('pointermove', e => {
   c.style.setProperty('--gx', ((x + .5) * 100).toFixed(1) + '%'); c.style.setProperty('--gy', ((y + .5) * 100).toFixed(1) + '%');
 });
 document.addEventListener('pointerout', e => { const c = e.target.closest && e.target.closest('.card'); if (c && !c.contains(e.relatedTarget)) { c.classList.remove('tilt'); c.style.setProperty('--rx', '0deg'); c.style.setProperty('--ry', '0deg'); } });
+
+/* ---------- поп-ап «кратко о событии» ---------- */
+const pop = document.getElementById('pop');
+const MONTH_G = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const longDate = e => { const s = D(e.start), en = e.end ? D(e.end) : null;
+  return en ? `${s.getDate()}–${en.getDate()} ${MONTH_G[en.getMonth()]}` : `${s.getDate()} ${MONTH_G[s.getMonth()]}`; };
+let lastEye = null;
+function openPop(id, from) {
+  const e = byId[id]; if (!e) return;
+  const g = GR[e.d], light = e.d !== 'tech', [pb, pd] = PILL[e.st];
+  const href = e.id === 'innov' ? 'event.html' : '#' + esc(e.id);
+  pop.setAttribute('style', `--g1:${g[0]};--g2:${g[1]};--fg:${FG[e.d]};--bar:${BAR[e.d]};--t:12px;--fr:0px;--tagc:${light ? '#423D93' : '#FFFFFF'};--tagt:${light ? '#FFFFFF' : '#423D93'};--pb:${pb};--pd:${pd};--rule:${light ? 'rgba(66,61,147,.25)' : 'rgba(255,255,255,.45)'}`);
+  pop.innerHTML = `<button class="pop__x" type="button" aria-label="Закрыть">×</button>
+    <div class="pop__media">${e.img ? `<div class="ph"><img src="${esc(e.img)}" alt="" style="object-position:${esc(e.pos || 'center 30%')}"><i class="bar-h"></i><i class="bar-v"></i></div>`
+      : `<div class="ico"><svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true">${IC[ICON_BY_ID[e.id] || ICON_BY_DIR[e.d]]}</svg></div>`}</div>
+    <div class="pop__body">
+      <p class="pop__when"><b>${longDate(e)}</b>${e.time ? ' · ' + esc(e.time) : ''}</p>
+      <div class="tags"><span class="tag tag--fill">${esc(e.type)}</span><span class="tag">${esc(FMT[e.fmt])}</span><span class="tag">${esc(DIR[e.d])}</span></div>
+      <h2 class="card__title" id="popTitle" style="margin:0"><b>${esc(e.b)}</b><span>${esc(e.l)}</span></h2>
+      ${e.desc ? `<p class="pop__desc">${esc(e.desc)}</p>` : ''}
+      <dl class="pop__facts"><div><dt>Место</dt><dd>${esc(FMT[e.fmt])}, ${esc(e.place)}</dd></div><div><dt>Участие</dt><dd>${esc(cond(e))}</dd></div></dl>
+      <div class="pop__foot"><span class="pill"><i></i>${esc(e.status)}</span><a class="pop__btn" href="${href}">Подробнее</a><a class="pop__btn pop__btn--fill" href="#">Участвовать →</a></div>
+    </div>`;
+  lastEye = from || null;
+  pop.showModal();
+  pop.querySelector('.pop__x').focus();
+}
+function closePop() { if (pop.open) pop.close(); }
+pop.addEventListener('close', () => { if (lastEye && document.contains(lastEye)) lastEye.focus(); });
+pop.addEventListener('click', e => { if (e.target === pop || e.target.closest('.pop__x')) closePop(); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-eye]'); if (!b) return; e.preventDefault(); openPop(b.dataset.eye, b); });
 
 function update() { renderCal(); renderGrid(); }
 renderFilters(); update();
