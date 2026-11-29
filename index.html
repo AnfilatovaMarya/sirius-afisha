@@ -49,7 +49,7 @@ button{cursor:pointer}
 .arrow--fill{background:var(--ink);color:#fff}
 
 /* лента */
-.slider{display:flex;gap:var(--gap);overflow-x:auto;overflow-y:hidden;padding-block:10px;margin-block:-10px;scroll-snap-type:x mandatory;scrollbar-width:none;--S:calc((100% - 3 * var(--gap)) / 4)}
+.slider{display:flex;gap:var(--gap);overflow-x:auto;overflow-y:hidden;padding:10px;margin:-10px;scroll-padding-inline:10px;scroll-snap-type:x mandatory;scrollbar-width:none;--S:calc((100% - 3 * var(--gap)) / 4)}
 .slider::-webkit-scrollbar{display:none}
 .slider>.slide{flex:0 0 var(--S);scroll-snap-align:start}
 .slider>.slide--M{flex-basis:calc(var(--S) * 2 + var(--gap))}
@@ -181,12 +181,10 @@ legend{padding:0 0 12px;font-size:14px}
 @media (max-width:520px){.foot__top{grid-template-columns:minmax(0,1fr)}}
 
 
-/* наведение: приподнимается только верхний левый угол, нижний правый (иконки) стоит на месте */
-.card{transform-origin:100% 100%;transition:transform .55s cubic-bezier(.2,.7,.2,1)}
-.card:hover{transform:perspective(1200px) rotateX(-4deg) rotateY(4deg)}
-.card .ph img{transition:transform .8s cubic-bezier(.2,.7,.2,1)}
-.card:hover .ph img{transform:scale(1.04)}
-@media (prefers-reduced-motion:reduce){.card,.card .ph img{transition:none}.card:hover{transform:none}}
+/* наведение: лёгкое увеличение всей карточки */
+.card{transition:transform .45s cubic-bezier(.2,.7,.2,1)}
+.card:hover{transform:scale(1.02)}
+@media (prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
 /* адаптация */
 @media (max-width:1200px){
   .slider{--S:calc((100% - var(--gap)) / 2)}.slider>.slide--L,.slider>.slide--M{flex-basis:100%}
@@ -389,7 +387,7 @@ slider.innerHTML = PAGES.flat().map(([id, size], i) => card(byId[id], size, 'sli
 const slides = [...slider.children];
 const still = matchMedia('(prefers-reduced-motion:reduce)');
 function step(dir) {
-  const x = slider.scrollLeft, lefts = slides.map(el => el.offsetLeft - slider.offsetLeft);
+  const pl = parseFloat(getComputedStyle(slider).paddingLeft) || 0, x = slider.scrollLeft, lefts = slides.map(el => el.offsetLeft - slider.offsetLeft - pl);
   const target = dir > 0 ? lefts.find(l => l > x + 8) : [...lefts].reverse().find(l => l < x - 8);
   slider.scrollTo({ left: target === undefined ? (dir > 0 ? 0 : slider.scrollWidth) : target, behavior: still.matches ? 'auto' : 'smooth' });
 }
