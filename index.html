@@ -362,7 +362,7 @@ function card(e, size, cls, extra = '') {
   const [d1, d2] = dateLines(e);
   const noPairs = cls.startsWith('slide') && size === 'S';
   const [pb, pd] = PILL[e.st];
-  const href = e.id === 'innov' ? 'event.html' : '#' + esc(e.id);
+  const href = e.id === 'innov' ? 'event.html' : 'event-' + esc(e.id) + '.html';
   return `<div class="card card--${size} ${row ? 'card--row' : ''} ${cls}" style="--g1:${g[0]};--g2:${g[1]};--g2r:${g[2]};--fg:${FG[e.d]};--bar:${BAR[e.d]};--tagc:${light ? '#423D93' : '#FFFFFF'};--tagt:${light ? '#FFFFFF' : '#423D93'};--pb:${pb};--pd:${pd};--rule:${light ? 'rgba(66,61,147,.25)' : 'rgba(255,255,255,.45)'};${extra}">
     <div class="card__media">${media}${e.flag ? `<span class="flag">${esc(e.flag)}</span>` : ''}</div>
     <div class="card__body">
@@ -483,7 +483,7 @@ let lastEye = null;
 function openPop(id, from) {
   const e = byId[id]; if (!e) return;
   const g = GR[e.d], light = e.d !== 'tech', [pb, pd] = PILL[e.st];
-  const href = e.id === 'innov' ? 'event.html' : '#' + esc(e.id);
+  const href = e.id === 'innov' ? 'event.html' : 'event-' + esc(e.id) + '.html';
   pop.setAttribute('style', `--g1:${g[0]};--g2:${g[1]};--fg:${FG[e.d]};--bar:${BAR[e.d]};--t:12px;--fr:0px;--tagc:${light ? '#423D93' : '#FFFFFF'};--tagt:${light ? '#FFFFFF' : '#423D93'};--pb:${pb};--pd:${pd};--rule:${light ? 'rgba(66,61,147,.25)' : 'rgba(255,255,255,.45)'}`);
   pop.innerHTML = `<button class="pop__x" type="button" aria-label="Закрыть">×</button>
     <div class="pop__media">${e.img ? `<div class="ph"><img src="${esc(e.img)}" alt="" style="object-position:${esc(e.pos || 'center 30%')}"><i class="bar-h"></i><i class="bar-v"></i></div>`

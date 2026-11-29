@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Встреча резидентов — Новые проекты — Цифровая афиша Сириус</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: строгий плакатный каталог ИНТЦ «Сириус», по макету Group 12
+   IDEA: афиша как набор плакатов с мягкими градиентами направлений
+   PICTURE: слайдер разноформатных карточек, фото в рамке 20px
+   COLOUR/TYPE: #423D93 + градиенты направлений; Rubik 400/600/700
+   LAYOUT: на всю ширину: шапка, крошки, заголовок, лента; фильтры | календарь и сетка */
+:root{
+  color-scheme:light;
+  --ink:#423D93; --deep:#2B2760; --line:#DDD8EB; --paper:#FFFFFF; --violet:#8782D5;
+  --pad:clamp(16px,3.2vw,46px); --gap:22px;
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 15px/1.4 Rubik,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+a{color:inherit}
+button,input{font:inherit;color:inherit;border-radius:0}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.wrap{padding-inline:var(--pad)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* шапка */
+.top{display:flex;align-items:stretch;min-height:84px;border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;padding-right:clamp(20px,2.6vw,38px)}.logo img{height:24px;display:block}
+.nav{display:flex;align-items:center;gap:28px;padding-right:clamp(24px,4vw,58px);font-size:15px}
+.nav a{text-decoration:none}.nav a[aria-current]{font-weight:500}
+.search{flex:1 1 260px;display:flex;align-items:center;gap:14px;padding-left:26px;border-left:1px solid var(--line)}
+.search input{flex:1;border:0;background:none;font-size:16px;outline:none;height:44px;color:var(--ink)}
+.search input::placeholder{color:var(--ink)}
+.top>.btn{align-self:center;margin-left:24px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 22px;border:2px solid var(--ink);background:none;font-size:15px;font-weight:500;text-decoration:none;white-space:nowrap}
+.btn--fill{background:var(--ink);color:#fff}
+
+.crumbs{display:flex;flex-wrap:wrap;gap:16px;padding-top:21px;font-size:13px}
+.crumbs a{text-decoration:none}
+.hero{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding:20px 0 22px}
+.title{margin:0;font-size:clamp(30px,4.65vw,67px);line-height:1;letter-spacing:-.01em;white-space:nowrap}
+.title b{font-weight:700}.title span{font-weight:400;margin-left:.3em}
+.slider__nav{display:flex;gap:8px}
+.arrow{width:52px;height:52px;border:2px solid var(--ink);background:none;font-size:18px;display:grid;place-items:center}
+.arrow--fill{background:var(--ink);color:#fff}
+
+/* лента */
+.slider{display:flex;gap:var(--gap);overflow-x:auto;overflow-y:hidden;padding-block:10px;margin-block:-10px;scroll-snap-type:x mandatory;scrollbar-width:none;--S:calc((100% - 3 * var(--gap)) / 4)}
+.slider::-webkit-scrollbar{display:none}
+.slider>.slide{flex:0 0 var(--S);scroll-snap-align:start}
+.slider>.slide--M{flex-basis:calc(var(--S) * 2 + var(--gap))}
+.slider>.slide--L{flex-basis:calc(var(--S) * 3 + var(--gap) * 2)}
+
+/* карточка */
+.card{position:relative;display:flex;flex-direction:column;background:linear-gradient(180deg,var(--g1),var(--g2));color:var(--fg);text-decoration:none;overflow:hidden;--fr:20px;--t:12px}
+.card--row{flex-direction:row;background:linear-gradient(90deg,var(--g1),var(--g2r,var(--g2)))}
+.card__media{position:relative;overflow:hidden;flex:0 0 auto;aspect-ratio:4/3;padding:var(--fr) var(--fr) 0}
+.card--row .card__media{aspect-ratio:auto;flex-basis:50%;padding:var(--fr) 0 var(--fr) var(--fr)}
+.card--L .card__media{flex-basis:66%}
+.ph{position:relative;width:100%;height:100%;overflow:hidden}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.bar-h{position:absolute;left:0;bottom:0;width:36%;height:var(--t);background:var(--bar)}
+.bar-v{position:absolute;right:0;top:0;width:var(--t);height:74%;background:var(--bar)}
+.ico{position:absolute;inset:var(--fr);display:grid;place-items:center;color:var(--ink)}
+.ico svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.ico svg *{vector-effect:non-scaling-stroke}
+.flag{position:absolute;left:var(--fr);top:var(--fr);padding:6px 10px;background:var(--ink);color:#fff;font-size:12px}
+.card__body{flex:1 1 auto;display:flex;flex-direction:column;padding:20px}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:14px}
+.tag{display:inline-flex;align-items:center;height:32px;padding:0 12px;font-size:13px;font-weight:600;border:1px solid var(--tagc)}
+.tag--fill{background:var(--tagc);color:var(--tagt)}
+.card__title{font-size:24px;line-height:1.15;letter-spacing:.005em;text-wrap:balance;hyphens:manual}
+.card__title b{display:block;font-weight:700}.card__title span{display:block;font-weight:400}
+.card__meta{margin-top:auto;padding-top:24px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.pairs{margin:0;display:grid;gap:12px;font-size:15px;line-height:1.35}
+.pairs dt{font-weight:600}.pairs dd{margin:0}
+.date{font-size:32px;line-height:1;text-align:right;white-space:nowrap}.date span{display:block}
+.card__foot{display:flex;align-items:center;gap:12px;margin-top:22px;padding-top:21px;border-top:1px solid var(--rule)}
+.pill{display:inline-flex;align-items:center;gap:8px;height:24px;padding:0 12px 0 4px;border-radius:999px;background:var(--pb);color:var(--deep);font-size:12px;white-space:nowrap}
+.pill i{width:16px;height:16px;border-radius:50%;background:var(--pd)}
+.acts{margin-left:auto;display:flex;gap:6px;position:relative;z-index:2}.acts svg{width:22px;height:22px;display:block}
+.eye,.lnk{width:32px;height:32px;display:grid;place-items:center;border:0;background:none;color:inherit;padding:0}
+.eye svg{transform-origin:50% 50%}
+.eye:hover svg,.eye:focus-visible svg{animation:blink 1.6s ease-in-out infinite}
+@keyframes blink{0%,40%,52%,100%{transform:scaleY(1)}46%{transform:scaleY(.08)}}
+.lnk:hover svg{transform:rotate(-12deg)}.lnk svg{transition:transform .25s}
+.card__link{color:inherit;text-decoration:none;display:block}
+.card__link::before{content:"";position:absolute;inset:0;z-index:1}
+.card__link:focus-visible{outline:none}.card:has(.card__link:focus-visible){outline:2px solid var(--ink);outline-offset:3px}
+/* поп-ап */
+.pop{border:0;padding:0;width:min(560px,calc(100vw - 32px));max-height:calc(100svh - 32px);background:linear-gradient(180deg,var(--g1),var(--g2));color:var(--fg);overflow:auto}
+.pop::backdrop{background:rgba(43,39,96,.45);backdrop-filter:blur(3px)}
+.pop[open]{animation:popin .35s cubic-bezier(.2,.7,.2,1)}
+@keyframes popin{from{opacity:0;transform:translateY(16px) scale(.98)}}
+.pop__media{position:relative;height:220px;margin:20px 20px 0}
+.pop__media .ph{height:100%}.pop__media .ico{inset:0}
+.pop__body{padding:20px}
+.pop__x{position:absolute;top:12px;right:12px;z-index:3;width:40px;height:40px;border:0;background:#fff;color:#423D93;font-size:22px;line-height:1;display:grid;place-items:center}
+.pop__when{font-size:18px;margin:0 0 14px}.pop__when b{font-weight:600}
+.pop__desc{margin:16px 0 0;font-size:16px;line-height:1.45}
+.pop__facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 0;font-size:16px}
+.pop__facts dt{font-weight:600}.pop__facts dd{margin:2px 0 0}
+.pop__foot{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:22px;padding-top:18px;border-top:1px solid var(--rule)}
+.pop__btn{display:inline-flex;align-items:center;height:40px;padding:0 18px;font-size:14px;font-weight:600;text-decoration:none;border:1px solid var(--tagc);color:var(--fg)}
+.pop__btn--fill{background:var(--tagc);color:var(--tagt)}
+.pop__media .pill{position:absolute;left:12px;top:12px;z-index:2}
+.pop__more{display:inline-flex;align-items:center;font-size:13px;color:var(--fg);text-decoration:none;opacity:.85}
+.pop__more:hover{opacity:1}
+@media (prefers-reduced-motion:reduce){.eye:hover svg,.eye:focus-visible svg,.pop[open]{animation:none}}
+
+.slide{height:clamp(420px,calc(100svh - 330px),570px)}
+.slide.card--row .card__media{height:100%}
+.slide:not(.card--row) .card__media{aspect-ratio:auto;flex-basis:auto;height:224px}
+.slide .card__meta{padding-top:12px}
+
+/* нижняя часть */
+.main{display:grid;grid-template-columns:320px minmax(0,1fr);gap:var(--gap);padding-top:clamp(48px,6vw,92px)}
+.filters{align-self:start;position:sticky;top:16px;display:flex;flex-direction:column;gap:20px}
+.filters__head{font-size:40px;line-height:1}.filters__head b{display:block;font-weight:700}
+.toggle{display:none}
+.filters__body{display:flex;flex-direction:column;gap:36px;padding-top:24px}
+fieldset{border:0;margin:0;padding:0}
+legend{padding:0 0 12px;font-size:14px}
+.opt{position:relative;display:flex;align-items:center;gap:16px;min-height:44px;border-top:1px solid var(--line);font-size:15px;cursor:pointer}
+.opt--dir{margin-left:calc(-1 * var(--pad));padding-left:var(--pad);background:linear-gradient(90deg,var(--hl) 0%,transparent 75%)}
+.opt input{position:absolute;opacity:0;width:1px;height:1px}
+.box{width:16px;height:16px;border:1.5px solid var(--ink);display:grid;place-items:center;flex:none}
+.opt input:checked+.box{background:var(--ink)}
+.opt input:checked+.box::after{content:"";width:8px;height:4px;border:solid #fff;border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg)}
+.opt input:focus-visible+.box{outline:2px solid var(--ink);outline-offset:2px}
+.opt__label{flex:1}.cnt{font-size:12px;padding-right:2px}
+.content{display:flex;flex-direction:column;gap:56px;padding-left:0}
+
+.cal__head{display:flex;align-items:center;gap:16px;padding-bottom:20px}
+.calbtn{width:36px;height:36px;border:0;background:var(--violet);color:#fff;display:grid;place-items:center;flex:none}
+.calbtn[aria-pressed=true]{background:var(--ink)}
+.h2{margin:0;flex:1;font-size:40px;line-height:1;font-weight:700}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:2px solid var(--ink)}
+.day{display:flex;flex-direction:column;gap:8px;min-height:112px;padding:14px 14px 16px;border:0;border-bottom:1px solid var(--line);border-left:1px solid var(--line);background:none;text-align:left}
+.day:nth-child(7n+1){border-left:0}
+.day.has{background:linear-gradient(180deg,#FFFFFF,#F8E4CB)}
+.day small{font-size:12px}.day small.we{color:#A04F7B}
+.day strong{font-size:28px;font-weight:400;line-height:1.1}
+.day.out strong{color:var(--line)}
+.dots{display:flex;flex-wrap:wrap;gap:4px;min-height:10px}.dots i{width:10px;height:10px;border:1px solid var(--ink)}
+.dots i.c{opacity:.35}.dots i.o{background:none!important}
+
+.month__h{margin:0 0 30px;font-size:clamp(44px,5vw,72px);line-height:1;font-weight:700}
+.month__h sup{font-size:15px;font-weight:400;vertical-align:top;position:relative;top:14px;margin-left:8px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-flow:dense;gap:var(--gap)}
+.grid>.card{min-height:500px}
+.grid .card--H{grid-column:span 2}.grid .card--L{grid-column:span 3;min-height:480px}
+.more{display:flex;align-items:center;gap:10px;margin:28px 0 0;height:40px;padding:0 18px;border:1px solid var(--ink);background:none;font-size:14px;font-weight:500;color:var(--ink);text-decoration:none;transition:background .25s,color .25s}
+.more b{font-weight:500;opacity:.55}.more i{font-style:normal;transition:transform .25s}
+.more:hover{background:var(--ink);color:#fff}.more:hover i{transform:translateY(2px)}
+.note{display:inline-flex;align-items:center;gap:8px;border:0;background:none;padding:6px 0;font-size:13px;color:var(--ink);text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--line)}
+.note:hover{text-decoration-color:var(--ink)}
+.note--x::before{content:"×";font-size:18px;line-height:1;text-decoration:none;display:inline-block}
+.past__more{margin:20px 0 0 15px}
+.empty{padding:48px 0;border-top:2px solid var(--ink);font-size:18px}
+
+.past__h{margin:0 0 30px;padding-left:15px;font-size:clamp(40px,4.5vw,64px);font-weight:400;line-height:1.1}
+.past{border-top:2px solid var(--ink);margin-left:15px}
+.past a{display:grid;grid-template-columns:174px minmax(0,1fr) 224px 186px 24px;gap:0;align-items:center;min-height:88px;border-bottom:1px solid var(--line);text-decoration:none}
+.past b{font-weight:700}.past .d{font-size:32px}
+
+.foot{margin-top:120px;background:var(--ink);color:#fff;padding-top:56px;padding-bottom:28px}
+.foot a{text-decoration:none;opacity:.85}.foot a:hover{opacity:1;text-decoration:underline;text-underline-offset:4px}
+.foot__top{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr));gap:32px;padding-bottom:48px;border-bottom:1px solid rgba(255,255,255,.25)}
+.foot__brand img{height:30px;display:block}
+.foot__brand p{margin:18px 0 0;max-width:320px;font-size:14px;line-height:1.5;opacity:.85}
+.foot h3{margin:0 0 16px;font-size:13px;font-weight:500;opacity:.6}
+.foot ul{list-style:none;margin:0;padding:0;display:grid;gap:10px;font-size:15px}
+.foot__cta{display:inline-flex;align-items:center;gap:8px;margin-top:22px;height:44px;padding:0 20px;background:#fff;color:var(--ink)!important;opacity:1!important;font-size:15px;font-weight:500}
+.foot__bottom{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 24px;padding-top:22px;font-size:13px;opacity:.75}
+.foot__up{border:0;background:none;color:#fff;font-size:13px;padding:0;cursor:pointer}
+@media (max-width:980px){.foot__top{grid-template-columns:repeat(2,minmax(0,1fr))}.foot__brand{grid-column:1/-1}}
+@media (max-width:520px){.foot__top{grid-template-columns:minmax(0,1fr)}}
+
+/* адаптация */
+@media (max-width:1200px){
+  .slider{--S:calc((100% - var(--gap)) / 2)}.slider>.slide--L,.slider>.slide--M{flex-basis:100%}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}.grid .card--L{grid-column:span 2}
+  .main{grid-template-columns:260px minmax(0,1fr)}
+}
+@media (max-width:980px){
+  .slide.card--row{flex-direction:column;background:linear-gradient(180deg,var(--g1),var(--g2))}.slide.card--row .card__media{height:300px;flex-basis:auto;padding:var(--fr) var(--fr) 0}.slide{height:auto}
+  .main{grid-template-columns:minmax(0,1fr)}
+  .filters{position:static}
+  .toggle{display:inline-flex;align-self:flex-start}
+  .filters__body{display:none}.filters.open .filters__body{display:flex}
+  .past a{grid-template-columns:100px minmax(0,1fr) 24px}.past a>:nth-child(3),.past a>:nth-child(4){display:none}
+  .nav{display:none}
+}
+@media (max-width:700px){
+  .top{flex-wrap:wrap;padding-block:12px;gap:12px}.search{border-left:0;padding-left:0;flex:1 1 160px}.top>.btn{margin-left:0;padding:0 14px}
+  .title{font-size:6.4vw}
+  .slider__nav{display:none}
+  .slider>.slide,.slider>.slide--M,.slider>.slide--L{flex-basis:100%}
+  .slide{height:auto}.slide.card--row,.grid .card--row{flex-direction:column;background:linear-gradient(180deg,var(--g1),var(--g2))}
+  .slide .card__media,.slide.card--row .card__media,.grid .card--row .card__media{height:auto;flex-basis:auto;aspect-ratio:4/3;padding:var(--fr) var(--fr) 0}
+  .grid{grid-template-columns:minmax(0,1fr)}.grid .card--H,.grid .card--L{grid-column:auto;min-height:0}.grid>.card{min-height:0}
+  .day{min-height:84px;padding:10px 6px}.day strong{font-size:20px}
+  .h2{font-size:24px}.cal__head .arrow{width:44px;height:44px}
+  .past__h,.past{margin-left:0;padding-left:0}.past__more{margin-left:0}
+}
+@media (prefers-reduced-motion:no-preference){
+  .slider{scroll-behavior:smooth}
+  @keyframes rise{from{opacity:0;transform:translateY(24px)}}
+  .slide{animation:rise .8s cubic-bezier(.2,.7,.2,1) backwards;animation-delay:calc(var(--i,0) * 110ms)}
+}
+
+
+/* наведение: лёгкое увеличение всей карточки */
+.card{transition:transform .45s cubic-bezier(.2,.7,.2,1)}
+.card:hover{transform:scale(1.02)}
+@media (prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
+/* ---- страница события ---- */
+.ev-card{margin-top:20px;height:570px}.ev-card:hover{transform:none}.ev-card.card--row .card__media{height:100%}
+@media (max-width:980px){.ev-card{height:auto}.ev-card.card--row{flex-direction:column;background:linear-gradient(180deg,var(--g1),var(--g2))}.ev-card.card--row .card__media{height:auto;flex-basis:auto;aspect-ratio:4/3;padding:var(--fr) var(--fr) 0}}
+.ev-hero{display:flex;min-height:500px;margin-top:20px;background:linear-gradient(90deg,#E5E4F6,#8681D5 64%,#8681D5);color:#fff;--bar:#99C8EE;--t:14px;--fr:20px}
+.ev-hero__media{position:relative;flex:0 0 49%;padding:var(--fr) 0 var(--fr) var(--fr)}
+.ev-hero__media .ph{min-height:420px}
+.ev-hero__body{flex:1;display:flex;flex-direction:column;padding:20px 22px 20px 22px}
+.ev-when{font-size:18px;line-height:1.55}
+.ev-when b{display:block;font-weight:500}
+.ev-hero .tags{margin:auto 0 16px;--tagc:#fff;--tagt:#423D93}
+.ev-title{margin:0;font-size:clamp(30px,3vw,44px);line-height:1.05;letter-spacing:-.005em}
+.ev-title span{display:block;font-weight:400}.ev-title b{display:block;font-weight:700}
+.ev-hero__foot{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:24px;padding-top:20px;border-top:1px solid rgba(255,255,255,.45)}
+.ev-hero__foot .pill{--pb:#DAFDB1;--pd:#8FEA20}
+.ev-sec{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px var(--gap);padding-top:56px}
+.ev-h{margin:0 0 10px;font-size:24px;font-weight:700;line-height:1.2}
+.ev-text{margin:0;font-size:17px;line-height:1.4;max-width:660px}
+.ev-text+.ev-text{margin-top:20px}
+.ev-note{margin:6px 0 0;font-size:12px;line-height:1.45;max-width:560px}
+.ev-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px var(--gap)}
+.ev-val{font-size:17px}
+.ev-prog{padding-top:56px}
+.ev-prog__list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 var(--gap);border-top:2px solid var(--ink);margin-top:14px}
+.ev-slot{display:grid;grid-template-columns:236px minmax(0,1fr);gap:16px;padding:22px 0 26px;border-bottom:1px solid var(--line)}
+.ev-slot time{font-size:32px;line-height:1;white-space:nowrap}
+.ev-slot h3{margin:4px 0 0;font-size:17px;font-weight:600}
+.ev-slot p{margin:8px 0 0;font-size:16px;line-height:1.35}
+.ev-cta{display:flex;flex-wrap:wrap;align-items:center;gap:22px;padding-top:48px}
+.btn-main{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-width:320px;height:44px;padding:0 24px;background:var(--ink);color:#fff;font-size:15px;font-weight:600;text-decoration:none}
+.btn-main:hover{background:var(--deep)}
+.share{width:44px;height:44px;border:2px solid var(--ink);background:none;display:grid;place-items:center;color:var(--ink)}
+.share--light{border-color:#fff;color:#fff}
+.btn-light{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 22px;background:#fff;color:var(--ink);font-size:15px;font-weight:600;text-decoration:none;margin-left:auto}
+.toast{font-size:13px}
+.ev-more{padding-top:96px}
+.ev-more .grid{margin-top:30px}
+.ev-more .month__h{font-size:clamp(32px,3vw,40px);margin:0}
+@media (max-width:980px){
+  .ev-hero{flex-direction:column;background:linear-gradient(180deg,#E5E4F6,#8681D5 55%)}
+  .ev-hero__media{flex-basis:auto;padding:var(--fr) var(--fr) 0}.ev-hero__media .ph{min-height:0;aspect-ratio:4/3}
+  .ev-hero .tags{margin-top:28px}
+  .ev-sec,.ev-facts,.ev-prog__list{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:600px){
+  .ev-slot{grid-template-columns:minmax(0,1fr);gap:8px}.ev-slot time{font-size:26px}
+  .btn-main{min-width:0;flex:1}.btn-light{margin-left:0}
+}
+
+/* ---- внутренняя страница по макету «Страница события» ---- */
+.ev-top{display:flex;margin-top:20px;min-height:500px;background:linear-gradient(180deg,var(--g1),var(--g2));color:var(--fg)}
+.ev-top--tech{background:linear-gradient(90deg,var(--g1),var(--g2) 62%)}
+.ev-top__media{position:relative;flex:0 0 49%;padding:20px 0 20px 20px}
+.ev-top__media .ph{min-height:460px;height:100%}
+.ev-top__media .ico{inset:20px 0 20px 20px;color:var(--fg)}
+.ev-top__media .ico svg{inset:12%;width:76%;height:76%}
+.ev-top__body{flex:1;display:flex;flex-direction:column;align-items:flex-start;padding:20px 22px 22px}
+.ev-top__when{margin:0;font-size:20px;line-height:1.5}
+.ev-top__when span{display:block}
+.ev-top__when small{display:block;font-size:14px;margin-top:4px;opacity:.85}
+.ev-top .pill{margin-top:14px}
+.ev-top .tags{margin:auto 0 18px}
+.ev-top .tag{height:28px;padding:0 10px;font-size:13px;font-weight:500}
+.ev-top__title{margin:0;line-height:1.05;letter-spacing:-.005em;text-wrap:balance}
+.ev-top__title span{display:block;font-size:clamp(28px,2.6vw,38px);font-weight:400}
+.ev-top__title b{display:block;margin-top:2px;font-size:clamp(38px,3.9vw,56px);font-weight:700}
+.ev-prog2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 var(--gap);margin-top:18px}
+.ev-prog2 ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:26px}
+.ev-prog2 li{display:grid;grid-template-columns:clamp(200px,17vw,250px) minmax(0,1fr);gap:20px;align-items:baseline}
+.ev-prog2 time{font-size:clamp(28px,2.6vw,38px);line-height:1;white-space:nowrap}
+.ev-prog2 h3{margin:0;font-size:17px;font-weight:600;line-height:1.3}
+.ev-prog2 .ev-day{grid-column:1/-1;margin:10px 0 -10px;padding-top:12px;border-top:2px solid var(--ink);font-size:14px;font-weight:600}
+.ev-prog2 li:first-child.ev-day{margin-top:0}
+.btn-main[aria-disabled=true]{background:none;color:var(--ink);border:2px solid var(--ink);pointer-events:none}
+@media (max-width:980px){
+  .ev-top,.ev-top--tech{flex-direction:column;background:linear-gradient(180deg,var(--g1),var(--g2))}
+  .ev-top--tech{background:linear-gradient(180deg,var(--g1),var(--g2) 45%)}
+  .ev-top__media{flex-basis:auto;padding:20px 20px 0}.ev-top__media .ph{min-height:0;aspect-ratio:4/3}
+  .ev-top__media .ico{position:relative;inset:auto;aspect-ratio:4/3}
+  .ev-top .tags{margin-top:28px}
+  .ev-prog2{grid-template-columns:minmax(0,1fr);gap:26px}
+}
+@media (max-width:600px){.ev-prog2 li{grid-template-columns:minmax(0,1fr);gap:6px}.ev-prog2 time{font-size:26px}}
+</style>
+</head>
+<body>
+<header class="top wrap">
+  <a class="logo" href="#" aria-label="Сириус — на главную"><img src="img/logo-sirius.svg" alt="Сириус"></a>
+  <nav class="nav" aria-label="Основное меню"><a href="index.html" aria-current="page">Афиша</a><a href="#">Резидентам</a><a href="#">О центре</a></nav>
+  <label class="search"><span class="sr">Поиск по афише</span>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="Найти событие" autocomplete="off">
+  </label>
+  <a class="btn btn--fill" href="#">Сириус Онлайн →</a>
+</header>
+
+<div class="wrap">
+  <nav class="crumbs" aria-label="Хлебные крошки"><a href="index.html">Главная</a><span aria-hidden="true">→</span><a href="index.html">Мероприятия</a><span aria-hidden="true">→</span><a href="index.html">Цифровая афиша</a><span aria-hidden="true">→</span><span aria-current="page" style="font-weight:600">Встреча резидентов — новые проекты</span></nav>
+
+  <article>
+    <section class="ev-top" aria-label="Главное о событии" style="--g1:#FCFBFF;--g2:#EDE9FF;--fg:#423D93;--tagc:#423D93;--tagt:#fff;--pb:#DAFDB1;--pd:#8FEA20">
+      <div class="ev-top__media"><div class="ico"><svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="40" r="9"/><circle cx="52" cy="42" r="9"/><circle cx="98" cy="20" r="9"/><circle cx="34" cy="78" r="14"/><circle cx="98" cy="78" r="14"/></svg></div></div>
+      <div class="ev-top__body">
+        <p class="ev-top__when"><span>3 декабря 2026 г.</span><span>16:00 – 19:00</span></p>
+        <span class="pill"><i></i>Регистрация до 02.12</span>
+        <div class="tags"><span class="tag tag--fill">Резидентам</span><span class="tag tag--fill">Офлайн</span><span class="tag tag--fill">Бесплатно</span></div>
+        <h1 class="ev-top__title"><span>Новые проекты</span><b>Встреча резидентов</b></h1>
+      </div>
+    </section>
+
+    <section class="ev-sec">
+      <div>
+        <h2 class="ev-h">О событии</h2>
+        <p class="ev-text">Регулярная встреча резидентов ИНТЦ «Сириус». Новые компании представляют свои проекты, а участники ищут партнёров и обсуждают совместные задачи.</p><p class="ev-text">Формат камерный: короткие презентации, вопросы и свободное общение. Можно прийти со своим запросом на партнёрство.</p>
+      </div>
+      <div class="ev-facts">
+        <div style="grid-column:1/-1">
+          <h2 class="ev-h">Адрес проведения</h2>
+          <p class="ev-val" style="margin:0">Технопарк ИНТЦ (ФТ «Сириус», Олимпийский проспект, 1)</p>
+          <p class="ev-note">Для прохода на площадку необходим документ, удостоверяющий личность, и электронный пропуск из личного кабинета «Сириус Онлайн».</p>
+        </div>
+        <div><h2 class="ev-h">Стоимость участия</h2><p class="ev-val" style="margin:0">Бесплатно</p></div>
+        <div><h2 class="ev-h">Для кого</h2><p class="ev-val" style="margin:0">Резидентам ИНТЦ</p></div>
+      </div>
+    </section>
+
+    <section class="ev-prog" aria-label="Программа">
+      <h2 class="ev-h">Программа мероприятия</h2>
+      <div class="ev-prog2"><ol><li><time>16:00 – 16:15</time><h3>Приветствие и новости ИНТЦ</h3></li><li><time>16:15 – 17:30</time><h3>Презентации новых резидентов</h3></li></ol><ol><li><time>17:30 – 18:00</time><h3>Запросы на партнёрство</h3></li><li><time>18:00 – 19:00</time><h3>Нетворкинг</h3></li></ol></div>
+    </section>
+
+    <div class="ev-cta">
+      <a class="btn-main" href="#">Участвовать</a>
+      <button class="share" type="button" data-share aria-label="Поделиться ссылкой"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></button>
+      <span class="toast" id="toast" role="status"></span>
+    </div>
+  </article>
+
+  <section class="ev-more" aria-label="Ещё в декабре">
+    <h2 class="month__h">Ещё в декабре</h2>
+    <div class="grid" id="more"></div>
+  </section>
+</div>
+
+<dialog class="pop" id="pop" aria-labelledby="popTitle"></dialog>
+
+<footer class="foot wrap">
+  <div class="foot__top">
+    <div class="foot__brand">
+      <img src="img/logo-sirius-white.svg" alt="Сириус">
+      <p>Инновационный научно-технологический центр «Сириус». Форумы, хакатоны, лекции и встречи для тех, кто создаёт технологии.</p>
+      <a class="foot__cta" href="#">Сириус Онлайн →</a>
+    </div>
+    <div><h3>Афиша</h3><ul><li><a href="#">Все события</a></li><li><a href="#">Календарь</a></li><li><a href="#">Архив мероприятий</a></li></ul></div>
+    <div><h3>ИНТЦ «Сириус»</h3><ul><li><a href="#">О центре</a></li><li><a href="#">Резидентам</a></li><li><a href="#">Новости</a></li></ul></div>
+    <div><h3>Участникам</h3><ul><li><a href="#">Как зарегистрироваться</a></li><li><a href="#">Как добраться</a></li><li><a href="#">Вопросы и ответы</a></li></ul></div>
+  </div>
+  <div class="foot__bottom">
+    <span>© 2026 ИНТЦ «Сириус». Регистрация на события — в «Сириус Онлайн». Время указано московское.</span>
+    <button class="foot__up" id="up" type="button">Наверх ↑</button>
+  </div>
+</footer>
+
+<script>
+{
+const nb = s => String(s).replace(/(^|[\s(«])(для|и|в|во|с|со|о|об|на|по|к|ко|от|до|из|за|у|а|но|не)\s+/gi, '$1$2 ');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MORE = [{"id": "start","href": "event-start.html","desc": "Командная работа школьников над собственными ИИ-инструментами.","when": "5–6 декабря","dir": "Образование","b": "Хакатон «Старт»","l": "Для лицеистов и гимназистов","type": "Хакатон","fmt": "Офлайн","place": "Образовательная площадка","cond": "По отбору, бесплатно","d": ["05.12","06.12"],"st": ["#D0CEF3","#2C2968","Отбор завершён"],"g": ["#FFF7EE","#F8E4CB"],"fg": "#423D93","tag": ["#423D93","#fff"],"bar": "#423D93","img": "img/p3.jpg","pos": "center 25%"},{"id": "accel","href": "event-accel.html","desc": "Интенсив для команд резидентов и научных коллективов.","when": "8–9 декабря","dir": "Бизнес","b": "Акселератор «Сириус»","l": "Интенсив для команд","type": "Интенсив","fmt": "Гибрид","place": "Университет «Сириус»","cond": "Резидентам, бесплатно","d": ["08.12","09.12"],"st": ["#FCCCC9","#EA3B20","Регистрация закрыта"],"g": ["#FCFBFF","#EDE9FF"],"fg": "#423D93","tag": ["#423D93","#fff"],"bar": "#423D93","icon": "<ellipse cx=\"60\" cy=\"18\" rx=\"42\" ry=\"14\"/><ellipse cx=\"60\" cy=\"30\" rx=\"42\" ry=\"14\"/><ellipse cx=\"60\" cy=\"42\" rx=\"42\" ry=\"14\"/><ellipse cx=\"60\" cy=\"54\" rx=\"42\" ry=\"14\"/><ellipse cx=\"60\" cy=\"66\" rx=\"42\" ry=\"14\"/><ellipse cx=\"60\" cy=\"78\" rx=\"42\" ry=\"14\"/><ellipse cx=\"60\" cy=\"90\" rx=\"42\" ry=\"14\"/><ellipse cx=\"60\" cy=\"102\" rx=\"42\" ry=\"14\"/>"},{"id": "innov","href": "event.html","desc": "Форум о выводе технологий на рынок и деловой кооперации. Для технологических компаний, стартапов и инвесторов.","when": "10–11 декабря","dir": "Технологии","b": "Сириус Инновации","l": "Технологический форум","type": "Форум","fmt": "Офлайн","place": "Технопарк ИНТЦ","cond": "Для всех, бесплатно","d": ["10.12","11.12"],"st": ["#DAFDB1","#8FEA20","Регистрация до 08.12"],"g": ["#E5E4F6","#8681D5"],"fg": "#fff","tag": ["#fff","#423D93"],"bar": "#99C8EE","img": "img/p5.jpg","pos": "center 35%"}];
+const EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/></svg>';
+const LINK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3.2-3.2a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3.2 3.2a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg>';
+const vars = e => `--g1:${e.g[0]};--g2:${e.g[1]};--fg:${e.fg};--bar:${e.bar};--tagc:${e.tag[0]};--tagt:${e.tag[1]};--pb:${e.st[0]};--pd:${e.st[1]};--rule:${e.fg === '#fff' ? 'rgba(255,255,255,.45)' : 'rgba(66,61,147,.25)'}`;
+const media = e => e.img ? `<div class="ph"><img src="${e.img}" alt="" style="object-position:${e.pos}"><i class="bar-h"></i><i class="bar-v"></i></div>` : `<div class="ico"><svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true">${e.icon}</svg></div>`;
+document.getElementById('more').innerHTML = MORE.map((e, i) => `<div class="card card--S tile" style="--g1:${e.g[0]};--g2:${e.g[1]};--fg:${e.fg};--bar:${e.bar};--tagc:${e.tag[0]};--tagt:${e.tag[1]};--pb:${e.st[0]};--pd:${e.st[1]};--rule:${e.fg === '#fff' ? 'rgba(255,255,255,.45)' : 'rgba(66,61,147,.25)'}">
+  <div class="card__media">${e.img ? `<div class="ph"><img src="${e.img}" alt="" style="object-position:${e.pos}"><i class="bar-h"></i><i class="bar-v"></i></div>` : `<div class="ico"><svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true">${e.icon}</svg></div>`}</div>
+  <div class="card__body"><div class="tags"><span class="tag tag--fill">${esc(e.type)}</span><span class="tag">${esc(e.fmt)}</span></div>
+  <a class="card__title card__link" href="${e.href}"><b>${esc(e.b)}</b><span>${esc(e.l)}</span></a>
+  <div class="card__meta"><dl class="pairs"><div><dt>Место</dt><dd>${esc(e.fmt)}, ${esc(e.place)}</dd></div><div><dt>Участие</dt><dd>${esc(e.cond)}</dd></div></dl><div class="date"><span>${e.d[0]}</span></div></div>
+  <div class="card__foot"><span class="pill"><i></i>${esc(e.st[2])}</span><span class="acts"><button class="eye" type="button" data-eye="${i}" aria-label="Кратко о событии: ${esc(e.b)}" aria-haspopup="dialog">${EYE}</button><a class="lnk" href="${e.href}" aria-label="Открыть страницу события">${LINK}</a></span></div></div></div>`).join('');
+
+/* поп-ап «кратко о событии» */
+const pop = document.getElementById('pop'); let lastEye = null;
+document.addEventListener('click', ev => { const b = ev.target.closest('[data-eye]'); if (!b) return; ev.preventDefault();
+  const e = MORE[+b.dataset.eye]; lastEye = b;
+  pop.setAttribute('style', vars(e) + ';--t:12px;--fr:0px');
+  pop.innerHTML = `<button class="pop__x" type="button" aria-label="Закрыть">×</button><div class="pop__media">${media(e)}<span class="pill"><i></i>${esc(e.st[2])}</span></div>
+    <div class="pop__body"><p class="pop__when"><b>${e.when}</b></p>
+    <div class="tags"><span class="tag tag--fill">${esc(e.type)}</span><span class="tag">${esc(e.fmt)}</span><span class="tag">${esc(e.dir)}</span></div>
+    <h2 class="card__title" id="popTitle" style="margin:0"><b>${nb(esc(e.b))}</b><span>${nb(esc(e.l))}</span></h2>
+    <p class="pop__desc">${nb(esc(e.desc))}</p>
+    <dl class="pop__facts"><div><dt>Место</dt><dd>${nb(esc(e.fmt) + ', ' + esc(e.place))}</dd></div><div><dt>Участие</dt><dd>${nb(esc(e.cond))}</dd></div></dl>
+    <div class="pop__foot"><a class="pop__btn pop__btn--fill" href="#">Участвовать</a><a class="pop__btn" href="${e.href}">Подробнее</a></div></div>`;
+  pop.showModal(); pop.querySelector('.pop__x').focus(); });
+pop.addEventListener('click', ev => { if (ev.target === pop || ev.target.closest('.pop__x')) pop.close(); });
+pop.addEventListener('close', () => { if (lastEye) lastEye.focus(); });
+
+/* поделиться: копирование ссылки */
+const toast = document.getElementById('toast');
+document.querySelectorAll('[data-share]').forEach(b => b.addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(location.href); toast.textContent = 'Ссылка скопирована'; }
+  catch (err) { toast.textContent = 'Скопируйте адрес страницы из строки браузера'; }
+  setTimeout(() => { toast.textContent = ''; }, 3000);
+}));
+document.getElementById('up').onclick = () => scrollTo({ top: 0, behavior: 'smooth' });
+
+}
+</script>
+
+</body>
+</html>

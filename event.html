@@ -265,6 +265,41 @@ legend{padding:0 0 12px;font-size:14px}
   .ev-slot{grid-template-columns:minmax(0,1fr);gap:8px}.ev-slot time{font-size:26px}
   .btn-main{min-width:0;flex:1}.btn-light{margin-left:0}
 }
+
+/* ---- внутренняя страница по макету «Страница события» ---- */
+.ev-top{display:flex;margin-top:20px;min-height:500px;background:linear-gradient(180deg,var(--g1),var(--g2));color:var(--fg)}
+.ev-top--tech{background:linear-gradient(90deg,var(--g1),var(--g2) 62%)}
+.ev-top__media{position:relative;flex:0 0 49%;padding:20px 0 20px 20px}
+.ev-top__media .ph{min-height:460px;height:100%}
+.ev-top__media .ico{inset:20px 0 20px 20px;color:var(--fg)}
+.ev-top__media .ico svg{inset:12%;width:76%;height:76%}
+.ev-top__body{flex:1;display:flex;flex-direction:column;align-items:flex-start;padding:20px 22px 22px}
+.ev-top__when{margin:0;font-size:20px;line-height:1.5}
+.ev-top__when span{display:block}
+.ev-top__when small{display:block;font-size:14px;margin-top:4px;opacity:.85}
+.ev-top .pill{margin-top:14px}
+.ev-top .tags{margin:auto 0 18px}
+.ev-top .tag{height:28px;padding:0 10px;font-size:13px;font-weight:500}
+.ev-top__title{margin:0;line-height:1.05;letter-spacing:-.005em;text-wrap:balance}
+.ev-top__title span{display:block;font-size:clamp(28px,2.6vw,38px);font-weight:400}
+.ev-top__title b{display:block;margin-top:2px;font-size:clamp(38px,3.9vw,56px);font-weight:700}
+.ev-prog2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 var(--gap);margin-top:18px}
+.ev-prog2 ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:26px}
+.ev-prog2 li{display:grid;grid-template-columns:clamp(200px,17vw,250px) minmax(0,1fr);gap:20px;align-items:baseline}
+.ev-prog2 time{font-size:clamp(28px,2.6vw,38px);line-height:1;white-space:nowrap}
+.ev-prog2 h3{margin:0;font-size:17px;font-weight:600;line-height:1.3}
+.ev-prog2 .ev-day{grid-column:1/-1;margin:10px 0 -10px;padding-top:12px;border-top:2px solid var(--ink);font-size:14px;font-weight:600}
+.ev-prog2 li:first-child.ev-day{margin-top:0}
+.btn-main[aria-disabled=true]{background:none;color:var(--ink);border:2px solid var(--ink);pointer-events:none}
+@media (max-width:980px){
+  .ev-top,.ev-top--tech{flex-direction:column;background:linear-gradient(180deg,var(--g1),var(--g2))}
+  .ev-top--tech{background:linear-gradient(180deg,var(--g1),var(--g2) 45%)}
+  .ev-top__media{flex-basis:auto;padding:20px 20px 0}.ev-top__media .ph{min-height:0;aspect-ratio:4/3}
+  .ev-top__media .ico{position:relative;inset:auto;aspect-ratio:4/3}
+  .ev-top .tags{margin-top:28px}
+  .ev-prog2{grid-template-columns:minmax(0,1fr);gap:26px}
+}
+@media (max-width:600px){.ev-prog2 li{grid-template-columns:minmax(0,1fr);gap:6px}.ev-prog2 time{font-size:26px}}
 </style>
 </head>
 <body>
@@ -358,11 +393,7 @@ legend{padding:0 0 12px;font-size:14px}
 {
 const nb = s => String(s).replace(/(^|[\s(«])(для|и|в|во|с|со|о|об|на|по|к|ко|от|до|из|за|у|а|но|не)\s+/gi, '$1$2 ');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const MORE = [
-  { id:'hotel', desc:'Технологические решения для гостеприимства и туризма: цифровые сервисы и автоматизация.', when:'15 декабря', dir:'Технологии', b:'Технологии будущего', l:'Гостиничная индустрия', type:'Форум', fmt:'Гибрид', place:'Конференц-площадка', cond:'Для всех, платно', d:['15.12'], st:['#DAFDB1','#8FEA20','Регистрация до 13.12'], g:['#DAD9F2','#8681D5'], fg:'#fff', tag:['#fff','#423D93'], bar:'#99C8EE', img:'img/p1.jpg', pos:'center 30%' },
-  { id:'conf', desc:'Обмен практиками развития инновационных научно-технологических центров.', when:'17 декабря', dir:'Наука', b:'Конференция ИНТЦ', l:'Обмен практиками', type:'Конференция', fmt:'Онлайн', place:'Видеоконференция', cond:'Для всех, бесплатно', d:['17.12'], st:['#DAFDB1','#8FEA20','Регистрация до 16.12'], g:['#F8FCFF','#D2EAFF'], fg:'#423D93', tag:['#423D93','#fff'], bar:'#423D93', icon:'<circle cx="60" cy="40" r="27"/><circle cx="42" cy="72" r="27"/><circle cx="78" cy="72" r="27"/>' },
-  { id:'lect', desc:'Открытые выступления о науке и технологических разработках.', when:'23 декабря', dir:'Наука', b:'Лекторий', l:'Научно-популярный', type:'Лекторий', fmt:'Офлайн', place:'Парк науки и искусства', cond:'Для всех, бесплатно', d:['23.12'], st:['#D8FBF9','#20EAE0','Регистрация скоро'], g:['#F8FCFF','#D2EAFF'], fg:'#423D93', tag:['#423D93','#fff'], bar:'#423D93', img:'img/p4.jpg', pos:'center 40%' }
-];
+const MORE = [{"id": "accel","href": "event-accel.html","desc": "Интенсив для команд резидентов и научных коллективов.","when": "8–9 декабря","dir": "Бизнес","b": "Акселератор «Сириус»","l": "Интенсив для команд","type": "Интенсив","fmt": "Гибрид","place": "Университет «Сириус»","cond": "Резидентам, бесплатно","d": ["08.12","09.12"],"st": ["#FCCCC9","#EA3B20","Регистрация закрыта"],"g": ["#FCFBFF","#EDE9FF"],"fg": "#423D93","tag": ["#423D93","#fff"],"bar": "#423D93","icon": "<ellipse cx=\"60\" cy=\"18\" rx=\"42\" ry=\"14\"/><ellipse cx=\"60\" cy=\"30\" rx=\"42\" ry=\"14\"/><ellipse cx=\"60\" cy=\"42\" rx=\"42\" ry=\"14\"/><ellipse cx=\"60\" cy=\"54\" rx=\"42\" ry=\"14\"/><ellipse cx=\"60\" cy=\"66\" rx=\"42\" ry=\"14\"/><ellipse cx=\"60\" cy=\"78\" rx=\"42\" ry=\"14\"/><ellipse cx=\"60\" cy=\"90\" rx=\"42\" ry=\"14\"/><ellipse cx=\"60\" cy=\"102\" rx=\"42\" ry=\"14\"/>"},{"id": "start","href": "event-start.html","desc": "Командная работа школьников над собственными ИИ-инструментами.","when": "5–6 декабря","dir": "Образование","b": "Хакатон «Старт»","l": "Для лицеистов и гимназистов","type": "Хакатон","fmt": "Офлайн","place": "Образовательная площадка","cond": "По отбору, бесплатно","d": ["05.12","06.12"],"st": ["#D0CEF3","#2C2968","Отбор завершён"],"g": ["#FFF7EE","#F8E4CB"],"fg": "#423D93","tag": ["#423D93","#fff"],"bar": "#423D93","img": "img/p3.jpg","pos": "center 25%"},{"id": "hotel","href": "event-hotel.html","desc": "Технологические решения для гостеприимства и туризма: цифровые сервисы и автоматизация.","when": "15 декабря","dir": "Технологии","b": "Технологии будущего","l": "Гостиничная индустрия","type": "Форум","fmt": "Гибрид","place": "Конференц-площадка","cond": "Для всех, платно","d": ["15.12"],"st": ["#DAFDB1","#8FEA20","Регистрация до 13.12"],"g": ["#E5E4F6","#8681D5"],"fg": "#fff","tag": ["#fff","#423D93"],"bar": "#99C8EE","img": "img/p1.jpg","pos": "center 30%"}];
 const EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/></svg>';
 const LINK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3.2-3.2a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3.2 3.2a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg>';
 const vars = e => `--g1:${e.g[0]};--g2:${e.g[1]};--fg:${e.fg};--bar:${e.bar};--tagc:${e.tag[0]};--tagt:${e.tag[1]};--pb:${e.st[0]};--pd:${e.st[1]};--rule:${e.fg === '#fff' ? 'rgba(255,255,255,.45)' : 'rgba(66,61,147,.25)'}`;
@@ -370,9 +401,9 @@ const media = e => e.img ? `<div class="ph"><img src="${e.img}" alt="" style="ob
 document.getElementById('more').innerHTML = MORE.map((e, i) => `<div class="card card--S tile" style="--g1:${e.g[0]};--g2:${e.g[1]};--fg:${e.fg};--bar:${e.bar};--tagc:${e.tag[0]};--tagt:${e.tag[1]};--pb:${e.st[0]};--pd:${e.st[1]};--rule:${e.fg === '#fff' ? 'rgba(255,255,255,.45)' : 'rgba(66,61,147,.25)'}">
   <div class="card__media">${e.img ? `<div class="ph"><img src="${e.img}" alt="" style="object-position:${e.pos}"><i class="bar-h"></i><i class="bar-v"></i></div>` : `<div class="ico"><svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true">${e.icon}</svg></div>`}</div>
   <div class="card__body"><div class="tags"><span class="tag tag--fill">${esc(e.type)}</span><span class="tag">${esc(e.fmt)}</span></div>
-  <a class="card__title card__link" href="index.html"><b>${esc(e.b)}</b><span>${esc(e.l)}</span></a>
+  <a class="card__title card__link" href="${e.href}"><b>${esc(e.b)}</b><span>${esc(e.l)}</span></a>
   <div class="card__meta"><dl class="pairs"><div><dt>Место</dt><dd>${esc(e.fmt)}, ${esc(e.place)}</dd></div><div><dt>Участие</dt><dd>${esc(e.cond)}</dd></div></dl><div class="date"><span>${e.d[0]}</span></div></div>
-  <div class="card__foot"><span class="pill"><i></i>${esc(e.st[2])}</span><span class="acts"><button class="eye" type="button" data-eye="${i}" aria-label="Кратко о событии: ${esc(e.b)}" aria-haspopup="dialog">${EYE}</button><a class="lnk" href="index.html" aria-label="Открыть в афише">${LINK}</a></span></div></div></div>`).join('');
+  <div class="card__foot"><span class="pill"><i></i>${esc(e.st[2])}</span><span class="acts"><button class="eye" type="button" data-eye="${i}" aria-label="Кратко о событии: ${esc(e.b)}" aria-haspopup="dialog">${EYE}</button><a class="lnk" href="${e.href}" aria-label="Открыть страницу события">${LINK}</a></span></div></div></div>`).join('');
 
 /* поп-ап «кратко о событии» */
 const pop = document.getElementById('pop'); let lastEye = null;
@@ -385,7 +416,7 @@ document.addEventListener('click', ev => { const b = ev.target.closest('[data-ey
     <h2 class="card__title" id="popTitle" style="margin:0"><b>${nb(esc(e.b))}</b><span>${nb(esc(e.l))}</span></h2>
     <p class="pop__desc">${nb(esc(e.desc))}</p>
     <dl class="pop__facts"><div><dt>Место</dt><dd>${nb(esc(e.fmt) + ', ' + esc(e.place))}</dd></div><div><dt>Участие</dt><dd>${nb(esc(e.cond))}</dd></div></dl>
-    <div class="pop__foot"><a class="pop__btn pop__btn--fill" href="#">Участвовать</a><a class="pop__btn" href="index.html">Подробнее</a></div></div>`;
+    <div class="pop__foot"><a class="pop__btn pop__btn--fill" href="#">Участвовать</a><a class="pop__btn" href="${e.href}">Подробнее</a></div></div>`;
   pop.showModal(); pop.querySelector('.pop__x').focus(); });
 pop.addEventListener('click', ev => { if (ev.target === pop || ev.target.closest('.pop__x')) pop.close(); });
 pop.addEventListener('close', () => { if (lastEye) lastEye.focus(); });
