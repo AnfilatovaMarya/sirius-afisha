@@ -243,7 +243,7 @@ def program(e):
 def cta(e):
     if e['st'] in ('closed', 'select'): btn = f'<a class="btn-main" aria-disabled="true">{"Отбор завершён" if e["st"] == "select" else "Регистрация закрыта"}</a>'
     elif e['st'] == 'soon': btn = '<a class="btn-main" aria-disabled="true">Регистрация скоро</a>'
-    else: btn = '<a class="btn-main" href="#">Участвовать</a>'
+    else: btn = '<a class="btn-main" href="https://intc.sirius.ru/" target="_blank" rel="noopener">Участвовать</a>'
     return btn
 
 def article(e):
@@ -299,7 +299,7 @@ base = base.replace('</style>', CSS + '</style>', 1)
 
 # event.html: только блок «Ещё» (герой не трогаем)
 if 'ev-top__btn' not in base.split('<article>')[1].split('</section>')[0]:
-    base = base.replace('<div class="card__foot"><span class="pill"><i></i>Регистрация до 08.12</span>', '<a class="ev-top__btn" href="#">Участвовать</a>\n        <div class="card__foot"><span class="pill"><i></i>Регистрация до 08.12</span>', 1)
+    base = base.replace('<div class="card__foot"><span class="pill"><i></i>Регистрация до 08.12</span>', '<a class="ev-top__btn" href="https://intc.sirius.ru/" target="_blank" rel="noopener">Участвовать</a>\n        <div class="card__foot"><span class="pill"><i></i>Регистрация до 08.12</span>', 1)
 (ROOT / 'event.html').write_text(with_more(base, INNOV), encoding='utf-8')
 
 for e in EV:

@@ -330,7 +330,7 @@ legend{padding:0 0 12px;font-size:14px}
           <dl class="pairs"><div><dt>Место</dt><dd>Офлайн, Технопарк ИНТЦ</dd></div><div><dt>Участие</dt><dd>Для всех, бесплатно</dd></div></dl>
           <div class="date"><span>10.12</span><span>11.12</span></div>
         </div>
-        <a class="ev-top__btn" href="#">Участвовать</a>
+        <a class="ev-top__btn" href="https://intc.sirius.ru/" target="_blank" rel="noopener">Участвовать</a>
         <div class="card__foot"><span class="pill"><i></i>Регистрация до 08.12</span><span class="acts"><button class="lnk" type="button" data-share aria-label="Поделиться ссылкой"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></button><a class="lnk" href="#" aria-label="Регистрация в «Сириус Онлайн»"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3.2-3.2a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3.2 3.2a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg></a></span></div>
       </div>
     </section>
@@ -363,7 +363,7 @@ legend{padding:0 0 12px;font-size:14px}
     </section>
 
     <div class="ev-cta">
-      <a class="btn-main" href="#">Участвовать →</a>
+      <a class="btn-main" href="https://intc.sirius.ru/" target="_blank" rel="noopener">Участвовать →</a>
       <button class="share" type="button" data-share aria-label="Поделиться ссылкой"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></button>
       <span class="toast" id="toast" role="status"></span>
     </div>
@@ -421,7 +421,7 @@ document.addEventListener('click', ev => { const b = ev.target.closest('[data-ey
     <h2 class="card__title" id="popTitle" style="margin:0"><b>${nb(esc(e.b))}</b><span>${nb(esc(e.l))}</span></h2>
     <p class="pop__desc">${nb(esc(e.desc))}</p>
     <dl class="pop__facts"><div><dt>Место</dt><dd>${nb(esc(e.fmt) + ', ' + esc(e.place))}</dd></div><div><dt>Участие</dt><dd>${nb(esc(e.cond))}</dd></div></dl>
-    <div class="pop__foot"><a class="pop__btn pop__btn--fill" href="#">Участвовать</a><a class="pop__btn" href="${e.href}">Подробнее</a></div></div>`;
+    <div class="pop__foot"><a class="pop__btn pop__btn--fill" href="https://intc.sirius.ru/" target="_blank" rel="noopener">Участвовать</a><a class="pop__btn" href="${e.href}">Подробнее</a></div></div>`;
   pop.showModal(); pop.querySelector('.pop__x').focus(); });
 pop.addEventListener('click', ev => { if (ev.target === pop || ev.target.closest('.pop__x')) pop.close(); });
 pop.addEventListener('close', () => { if (lastEye) lastEye.focus(); });
