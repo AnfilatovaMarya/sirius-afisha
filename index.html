@@ -317,7 +317,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 const pad = n => String(n).padStart(2,'0');
 const D = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
 const ddmm = dt => pad(dt.getDate()) + '.' + pad(dt.getMonth()+1);
-const dateLines = e => e.end ? [ddmm(D(e.start)), ddmm(D(e.end))] : [ddmm(D(e.start)), String(D(e.start).getFullYear())];
+const dateLines = e => e.end ? [ddmm(D(e.start)), ddmm(D(e.end))] : [ddmm(D(e.start))];
 const cond = e => (e.who.includes('all') ? 'Для всех' : e.who.includes('res') ? 'Резидентам' : e.who.includes('stud') ? 'По отбору' : 'Профессионалам') + ', ' + (e.pay === 'free' ? 'бесплатно' : 'платно');
 const word = n => n % 10 === 1 && n % 100 !== 11 ? 'событие' : [2,3,4].includes(n % 10) && ![12,13,14].includes(n % 100) ? 'события' : 'событий';
 
@@ -337,7 +337,7 @@ function card(e, size, cls, extra = '') {
       <div class="card__title"><b>${esc(e.b)}</b><span>${esc(e.l)}</span></div>
       <div class="card__meta">
         ${noPairs ? '<span></span>' : `<dl class="pairs"><div><dt>Место</dt><dd>${esc(FMT[e.fmt])}, ${esc(e.place)}</dd></div><div><dt>Участие</dt><dd>${esc(cond(e))}</dd></div></dl>`}
-        <div class="date"><span>${d1}</span><span>${d2}</span></div>
+        <div class="date"><span>${d1}</span>${d2 ? `<span>${d2}</span>` : ''}</div>
       </div>
       <div class="card__foot"><span class="pill"><i></i>${esc(e.status)}</span><span class="acts"><span title="Подробнее">${EYE}</span><span title="Ссылка на регистрацию">${LINK}</span></span></div>
     </div></a>`;
